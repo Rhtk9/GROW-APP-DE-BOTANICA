@@ -1,0 +1,24 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Painel Aluno</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <main class="student-dashboard">
+    <h1>Painel Aluno</h1>
+
+    <div class="shortcuts-grid">
+      <a *ngFor="let atalho of atalhos" class="shortcut-card" [routerLink]="atalho.rota">
+        <div class="shortcut-icon">
+          <ion-icon [name]="atalho.icone"></ion-icon>
+        </div>
+        <div class="shortcut-copy">
+          <h2>{{ atalho.titulo }}</h2>
+          <p>{{ atalho.descricao }}</p>
+        </div>
+        <ion-icon class="shortcut-arrow" name="arrow-forward-outline"></ion-icon>
+      </a>
+    </div>
+  </main>
+</ion-content>

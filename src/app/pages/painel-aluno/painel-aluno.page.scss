@@ -1,0 +1,123 @@
+:host {
+  --background: #f8fdf9;
+}
+
+ion-content {
+  --background: #f8fdf9;
+}
+
+.student-dashboard {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 12px 0 28px;
+}
+
+h1 {
+  margin: 0 0 22px;
+  color: #123524;
+  font-size: 1.55rem;
+  font-weight: 800;
+}
+
+.shortcuts-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.shortcut-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 104px;
+  margin: 0;
+  padding: 20px;
+  color: inherit;
+  text-decoration: none;
+  border: 1px solid #e2ece5;
+  border-radius: 8px;
+  box-shadow: 0 3px 14px rgba(18, 53, 36, 0.06);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 20px rgba(18, 53, 36, 0.1);
+  }
+}
+
+ion-card-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 20px 8px;
+}
+
+.shortcut-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  place-items: center;
+  border-radius: 8px;
+  background: #e5f3e8;
+  color: #2d6a4f;
+
+  ion-icon {
+    font-size: 24px;
+  }
+}
+
+.shortcut-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.shortcut-copy h2 {
+  margin: 0;
+  color: #123524;
+  font-size: 1.1rem;
+  font-weight: 750;
+}
+
+.shortcut-copy p {
+  margin: 6px 0 0;
+  color: #6a7d70;
+}
+
+.shortcut-arrow {
+  flex: 0 0 auto;
+  color: #6a7d70;
+  font-size: 20px;
+}
+
+@media (min-width: 768px) {
+  .student-dashboard {
+    max-width: 1280px;
+  }
+
+  .shortcuts-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .shortcut-card {
+    min-height: 160px;
+    gap: 24px;
+    padding: 28px 36px;
+  }
+
+  .shortcut-icon {
+    width: 60px;
+    height: 60px;
+    flex-basis: 60px;
+  }
+
+  .shortcut-copy h2 {
+    font-size: 1.2rem;
+  }
+
+  .shortcut-copy p {
+    font-size: 1rem;
+  }
+}

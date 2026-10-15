@@ -1,0 +1,23 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-title>Mais Opções</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <main class="more-options">
+    <h1>Mais Opções</h1>
+
+    <ion-list lines="full">
+      <ion-item *ngFor="let opcao of opcoes" button="true" detail="true" [routerLink]="opcao.rota">
+        <ion-icon [name]="opcao.icone" slot="start"></ion-icon>
+        <ion-label>{{ opcao.titulo }}</ion-label>
+      </ion-item>
+    </ion-list>
+
+    <ion-button class="logout-button" color="danger" expand="block" (click)="logout()">
+      <ion-icon name="log-out-outline" slot="start"></ion-icon>
+      Sair
+    </ion-button>
+  </main>
+</ion-content>

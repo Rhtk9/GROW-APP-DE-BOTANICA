@@ -1,0 +1,52 @@
+:host {
+  --background: #f8fdf9;
+}
+
+ion-content {
+  --background: #f8fdf9;
+}
+
+.more-options {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 12px 0 28px;
+}
+
+h1 {
+  margin: 0 0 20px;
+  color: #123524;
+  font-size: 1.55rem;
+  font-weight: 800;
+}
+
+ion-list {
+  padding: 0;
+  background: #ffffff;
+  border: 1px solid #e2ece5;
+  border-radius: 8px;
+}
+
+ion-item {
+  --min-height: 58px;
+  --padding-start: 18px;
+  --inner-padding-end: 16px;
+  --background: #ffffff;
+
+  ion-icon {
+    color: #2d6a4f;
+    font-size: 21px;
+    margin-right: 8px;
+  }
+
+  ion-label {
+    color: #234032;
+    font-weight: 550;
+  }
+}
+
+.logout-button {
+  height: 50px;
+  margin: 24px 0 0;
+  --border-radius: 8px;
+  font-weight: 700;
+}
