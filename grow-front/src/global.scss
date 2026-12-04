@@ -1,0 +1,113 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils that can be commented out */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+html {
+	color-scheme: light;
+}
+
+body,
+ion-app,
+ion-content,
+ion-header,
+ion-toolbar {
+	--background: #ffffff;
+	background: #ffffff;
+}
+
+/**
+ * Ionic Dark Mode
+ * -----------------------------------------------------
+ * For more info, please see:
+ * https://ionicframework.com/docs/theming/dark-mode
+ */
+
+/* @import "@ionic/angular/css/palettes/dark.always.css"; */
+/* @import "@ionic/angular/css/palettes/dark.class.css"; */
+
+
+/* ========== PADRÃO GLOBAL DE BOTÕES GROW ========== */
+/* Mantém ações principais com a mesma altura, formato e tipografia.
+   Controles de ícone, abas e o item Sair preservam seus estilos próprios. */
+ion-content ion-button:not([fill="clear"]):not(.button-clear),
+ion-modal ion-button:not([fill="clear"]):not(.button-clear) {
+  --border-radius: 12px;
+  --padding-top: 12px;
+  --padding-bottom: 12px;
+  --padding-start: 18px;
+  --padding-end: 18px;
+  min-height: 46px;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+  box-shadow: none;
+}
+
+/* Botões HTML usados em algumas páginas também compartilham o mesmo padrão. */
+button.btn-criar,
+button.btn-vazio,
+button.acao-chip {
+  min-height: 46px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0;
+  box-shadow: none;
+}
+
+button.btn-criar {
+  padding: 12px 18px;
+}
+
+button.btn-vazio {
+  padding: 12px 18px;
+}
+
+button.acao-chip {
+  padding: 10px 18px;
+}
+
+
+/* GROW: cabeçalho global único; cabeçalhos de páginas ficam ocultos.
+   Cabeçalhos de ion-modal permanecem visíveis. */
+ion-router-outlet > * ion-header { display:none !important; }
+
+/* Padrão único para botões da aplicação (Sair é exceção). */
+ion-content ion-button:not(.button-clear):not(.sair):not(.logout-button) {
+  --border-radius:10px; --height:46px; --min-height:46px;
+  --padding-start:18px; --padding-end:18px;
+  font-size:14px; font-weight:600; text-transform:none; letter-spacing:0;
+  box-shadow:none;
+}
+ion-content button:not(.sair):not(.logout-button) {
+  min-height:46px; padding:0 18px; border-radius:10px;
+  font-family:inherit; font-size:14px; font-weight:600;
+  letter-spacing:0; box-shadow:none;
+}
+ion-content button.acao-btn { width:46px; min-width:46px; height:46px; padding:0; }
+@media(max-width:767px) { ion-content { --padding-start:14px; --padding-end:14px; } }

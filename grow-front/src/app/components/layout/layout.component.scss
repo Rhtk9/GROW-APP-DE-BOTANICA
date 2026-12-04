@@ -1,0 +1,15 @@
+ :host { display:block; height:100dvh; }
+.layout-shell { display:flex; flex-direction:column; height:100%; min-height:0; background:#f7faf7; }
+.grow-global-header { flex:0 0 auto; z-index:20; box-shadow:none; border-bottom:1px solid #e6ece7; }
+.grow-global-header ion-toolbar { --background:#fff; --min-height:56px; --padding-start:8px; --padding-end:12px; }
+.grow-global-header ion-title { color:#244d39; font-size:17px; font-weight:650; }
+.grow-back-button { --color:#244d39; --border-radius:10px; width:44px; height:44px; margin:0; }
+.grow-back-button ion-icon { font-size:23px; }
+ion-split-pane { flex:1; min-height:0; --side-width:260px; --side-max-width:260px; }
+ion-menu { --width:260px; --min-width:260px; --max-width:260px; }
+ion-router-outlet { min-width:0; min-height:0; }
+ion-tab-bar.mobile-tab-bar { flex:0 0 auto; min-height:calc(58px + env(safe-area-inset-bottom)); padding-bottom:env(safe-area-inset-bottom); --background:#fff; border-top:1px solid #e1e8e3; z-index:10; }
+ion-tab-button { max-width:20%; --color:#748378; --color-selected:#2d6a4f; font-size:10px; }
+ion-tab-button ion-icon { font-size:20px; }
+@media (min-width:768px) { ion-tab-bar.mobile-tab-bar { display:none; } }
+@media (max-width:767px) { ion-split-pane { position:relative; height:calc(100% - 58px - env(safe-area-inset-bottom)); flex:0 0 calc(100% - 58px - env(safe-area-inset-bottom)); } }

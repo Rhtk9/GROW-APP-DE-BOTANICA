@@ -1,0 +1,178 @@
+
+:host {
+  display: block;
+}
+
+ion-toolbar {
+  --background: #f7fcf8;
+  --color: #183d2e;
+}
+
+ion-content {
+  --background: #f7fcf8;
+}
+
+.cabecalho-turma {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 12px 0 24px;
+  color: #183d2e;
+}
+
+.icone-turma {
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: #e5f3e8;
+  color: #39745b;
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.icone-turma ion-icon {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  color: inherit;
+  font-size: inherit;
+}
+
+.cabecalho-turma h1 {
+  margin: 0 0 5px;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.cabecalho-turma p {
+  margin: 0;
+  color: #75877c;
+}
+
+.acoes-professor {
+  max-width: 360px;
+  margin-bottom: 22px;
+}
+
+.acoes-professor ion-button {
+  --background: #39745b;
+  --border-radius: 10px;
+  --box-shadow: none;
+  font-weight: 700;
+}
+
+.estado {
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: #75877c;
+  gap: 8px;
+}
+
+.estado ion-icon {
+  font-size: 42px;
+  color: #39745b;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+
+.estado h2 {
+  color: #183d2e;
+  margin: 4px 0;
+}
+
+.estado p {
+  margin: 0;
+}
+
+.erro {
+  color: #b42318;
+}
+
+.lista-plantas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.planta-card {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  background: #fff;
+  border: 1px solid #e1ebe3;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .04);
+}
+
+.planta-card img {
+  width: 92px;
+  height: 92px;
+  object-fit: cover;
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+
+.planta-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.planta-info h2 {
+  margin: 0 0 4px;
+  color: #183d2e;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.planta-info p {
+  margin: 5px 0;
+  color: #53665b;
+  font-size: 14px;
+}
+
+.planta-info .cientifico {
+  font-style: italic;
+  color: #75877c;
+}
+
+.planta-info span {
+  color: #040404;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .cabecalho-turma {
+    gap: 12px;
+  }
+
+  .cabecalho-turma h1 {
+    font-size: 21px;
+  }
+
+  .lista-plantas {
+    grid-template-columns: 1fr;
+  }
+
+  .planta-card {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .planta-card img {
+    width: 76px;
+    height: 76px;
+  }
+}

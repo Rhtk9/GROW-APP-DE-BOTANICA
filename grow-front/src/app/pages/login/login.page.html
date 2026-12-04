@@ -1,0 +1,207 @@
+<ion-content class="ion-padding" [fullscreen]="true">
+  <div class="login-container">
+    <!-- Left panel (desktop only) -->
+    <div class="left-panel">
+      <div class="left-content">
+        <div class="logo-icon-large">
+          <img src="assets/images/logo-planta.PNG" alt="BioGrow Logo" />
+        </div>
+        <h1 class="brand-title">BioGrow</h1>
+        <p class="brand-subtitle">
+          O aplicativo educacional gamificado que transforma o aprendizado em biologia
+        </p>
+
+        <div class="benefits-list">
+          <div class="benefit-item" *ngFor="let b of benefits">
+            <span class="benefit-icon">{{ b.icon }}</span>
+            <span class="benefit-text">{{ b.text }}</span>
+            <ion-icon name="checkmark-circle" class="benefit-check"></ion-icon>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right panel (form) -->
+    <div class="right-panel">
+      <div class="form-wrapper">
+        <!-- Mobile logo -->
+        <div class="mobile-brand">
+          <div class="logo-icon-small">
+            <ion-icon name="leaf-outline"></ion-icon>
+          </div>
+          <span class="mobile-brand-text">BioGrow</span>
+        </div>
+
+        <div class="header-text">
+          <h2>{{ isRegisterMode ? 'Criar conta' : 'Bem-vindo de volta!' }}</h2>
+          <p>
+            {{
+              isRegisterMode
+                ? 'Junte-se a milhares de estudantes'
+                : 'Entre para continuar cultivando seu conhecimento'
+            }}
+          </p>
+        </div>
+
+        <!-- Segment (tabs nativas do Ionic) -->
+        <ion-segment
+          class="auth-segment"
+          mode="ios"
+          [value]="isRegisterMode ? 'register' : 'login'"
+          (ionChange)="onSegmentChange($event)"
+        >
+          <ion-segment-button value="login">
+            <ion-label>Entrar</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="register">
+            <ion-label>Cadastrar</ion-label>
+          </ion-segment-button>
+        </ion-segment>
+
+        <!-- Form -->
+        <form (submit)="onSubmit($event)" class="auth-form">
+          <!-- Nome (cadastro) -->
+          <ion-input
+            *ngIf="isRegisterMode"
+            class="auth-input"
+            label="Nome completo"
+            labelPlacement="stacked"
+            fill="outline"
+            type="text"
+            placeholder="Seu nome"
+            [value]="usuario.nome"
+            (ionInput)="usuario.nome = $event.detail.value!"
+            name="nome"
+            [clearInput]="true"
+          >
+            <ion-icon slot="start" name="person-outline" aria-hidden="true"></ion-icon>
+          </ion-input>
+
+          <!-- Data de nascimento (cadastro) -->
+          <ion-input
+            *ngIf="isRegisterMode"
+            class="auth-input"
+            label="Data de nascimento"
+            labelPlacement="stacked"
+            fill="outline"
+            type="date"
+            [value]="usuario.dataNascimento"
+            (ionInput)="usuario.dataNascimento = $event.detail.value!"
+            name="dataNascimento"
+          >
+            <ion-icon slot="start" name="calendar-outline" aria-hidden="true"></ion-icon>
+          </ion-input>
+
+          <!-- Email -->
+          <ion-input
+            class="auth-input"
+            [class.ion-invalid]="emailTouched && (!usuario.email || !isValidEmail(usuario.email))"
+            [class.ion-touched]="emailTouched"
+            label="Email"
+            labelPlacement="stacked"
+            fill="outline"
+            type="email"
+            placeholder="seu@email.com"
+            [value]="usuario.email"
+            (ionInput)="usuario.email = $event.detail.value!"
+            name="email"
+            [clearInput]="true"
+          >
+            <ion-icon slot="start" name="mail-outline" aria-hidden="true"></ion-icon>
+          </ion-input>
+          <ion-note color="danger" class="auth-error" *ngIf="emailTouched && !usuario.email">
+            Email é obrigatório
+          </ion-note>
+          <ion-note
+            color="danger"
+            class="auth-error"
+            *ngIf="emailTouched && usuario.email && !isValidEmail(usuario.email)"
+          >
+            Email inválido
+          </ion-note>
+
+          <!-- Senha -->
+          <ion-input
+            class="auth-input"
+            [class.ion-invalid]="senhaTouched && (!usuario.senha || usuario.senha.length < 6)"
+            [class.ion-touched]="senhaTouched"
+            label="Senha"
+            labelPlacement="stacked"
+            fill="outline"
+            [type]="showPassword ? 'text' : 'password'"
+            placeholder="••••••••"
+            [value]="usuario.senha"
+            (ionInput)="usuario.senha = $event.detail.value!"
+            name="senha"
+            [clearInput]="true"
+          >
+            <ion-icon slot="start" name="lock-closed-outline" aria-hidden="true"></ion-icon>
+            <ion-button
+              slot="end"
+              fill="clear"
+              size="small"
+              type="button"
+              class="password-toggle"
+              (click)="togglePasswordVisibility()"
+              [attr.aria-label]="showPassword ? 'Ocultar senha' : 'Mostrar senha'"
+            >
+              <ion-icon
+                slot="icon-only"
+                [name]="showPassword ? 'eye-off-outline' : 'eye-outline'"
+              ></ion-icon>
+            </ion-button>
+          </ion-input>
+          <ion-note color="danger" class="auth-error" *ngIf="senhaTouched && !usuario.senha">
+            Senha é obrigatória
+          </ion-note>
+          <ion-note
+            color="danger"
+            class="auth-error"
+            *ngIf="senhaTouched && usuario.senha && usuario.senha.length < 6"
+          >
+            Mínimo 6 caracteres
+          </ion-note>
+
+          <!-- Esqueci a senha (login) -->
+          <div class="forgot-row" *ngIf="!isRegisterMode">
+            <ion-button fill="clear" size="small" class="forgot-btn" (click)="onForgotPassword()">
+              Esqueci a senha
+            </ion-button>
+          </div>
+
+          <!-- Submit -->
+          <ion-button
+            expand="block"
+            type="submit"
+            class="submit-btn"
+            [disabled]="loading"
+          >
+            <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
+            <ng-container *ngIf="!loading">
+              {{ isRegisterMode ? 'Criar conta' : 'Entrar' }}
+            </ng-container>
+            <ion-icon
+              slot="end"
+              *ngIf="!loading"
+              name="arrow-forward-outline"
+            ></ion-icon>
+          </ion-button>
+        </form>
+
+        <!-- Alternar modo -->
+        <p class="switch-mode">
+          {{ isRegisterMode ? 'Já tem conta?' : 'Não tem conta?' }}
+          <ion-button fill="clear" size="small" class="switch-btn" (click)="toggleMode()">
+            {{ isRegisterMode ? 'Entrar' : 'Cadastre-se' }}
+          </ion-button>
+        </p>
+
+        <!-- Erro geral -->
+        <ion-note color="danger" class="general-error" *ngIf="authError">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <span>{{ authError }}</span>
+        </ion-note>
+      </div>
+    </div>
+  </div>
+</ion-content>

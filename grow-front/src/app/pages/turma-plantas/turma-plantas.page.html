@@ -1,0 +1,63 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="voltar()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Plantas da turma</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <section class="cabecalho-turma">
+    <div class="icone-turma"><ion-icon name="leaf-outline"></ion-icon></div>
+    <div>
+      <h1>{{ turma?.nome || 'Turma' }}</h1>
+      <p *ngIf="podeGerenciar">Plantas que você cadastrou para esta turma</p>
+      <p *ngIf="!podeGerenciar">Plantas disponíveis para cultivo nesta turma</p>
+    </div>
+  </section>
+
+  <div class="acoes-professor" *ngIf="podeGerenciar">
+    <ion-button expand="block" fill="outline" (click)="acompanharAlunos()">
+      <ion-icon name="people-outline" slot="start"></ion-icon>
+      Acompanhar alunos
+    </ion-button>
+    <ion-button expand="block" (click)="cadastrarPlanta()">
+      <ion-icon name="add-outline" slot="start"></ion-icon>
+      Cadastrar planta
+    </ion-button>
+  </div>
+
+  <div class="estado" *ngIf="carregando">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Carregando plantas...</p>
+  </div>
+
+  <div class="estado erro" *ngIf="!carregando && erro">
+    <p>{{ erro }}</p>
+  </div>
+
+  <div class="estado" *ngIf="!carregando && !erro && plantas.length === 0">
+    <ion-icon name="leaf-outline"></ion-icon>
+    <h2>Nenhuma planta cadastrada</h2>
+    <p *ngIf="podeGerenciar">Cadastre a primeira planta desta turma.</p>
+    <p *ngIf="!podeGerenciar">O professor ainda não cadastrou plantas nesta turma.</p>
+  </div>
+
+  <div class="lista-plantas" *ngIf="!carregando && !erro">
+    <article class="planta-card" *ngFor="let planta of plantas">
+      <img *ngIf="planta.imagem" [src]="$any(planta.imagem)" [alt]="planta.nomePopular">
+      <div class="planta-info">
+        <h2>{{ planta.nomePopular }}</h2>
+        <p class="cientifico">{{ planta.nomeCientifico }}</p>
+        <p>{{ planta.descricao }}</p>
+        <span>{{ planta.classificacao }} · {{ planta.ambiente }}</span>
+      </div>
+      <ion-button *ngIf="podeGerenciar" fill="clear" color="danger" (click)="excluirPlanta(planta)" aria-label="Excluir planta">
+        <ion-icon name="trash-outline"></ion-icon>
+      </ion-button>
+    </article>
+  </div>
+</ion-content>

@@ -1,0 +1,350 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/minhas-plantas"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Cuidar da Planta</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <!-- LOADING -->
+  <div *ngIf="loading" class="loading-container">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Carregando dados da planta...</p>
+  </div>
+
+  <!-- CONTEÚDO -->
+  <div *ngIf="!loading && planta && fase" class="cuidados-page-layout">
+
+    <div class="planta-stage">
+      <!-- Cabeçalho da planta -->
+      <div
+        class="planta-header"
+        [class.cuidado-animado]="cuidadoAnimado"
+        [style.backgroundImage]="'linear-gradient(180deg, rgba(240,250,243,0.2), rgba(216,243,220,0.18)), ' + getFundoUrl()"
+        [style.backgroundPosition]="getFundoPosicao()">
+        <div
+          class="planta-visual-wrapper"
+          [class.ambiente-interno]="ambienteEspecie === 'Interno'"
+          [class.ambiente-externo]="ambienteEspecie === 'Externo'"
+          [class.ambiente-temperado]="ambienteEspecie === 'Temperado'"
+          [class.ambiente-aquatico]="ambienteEspecie === 'Aquático' || ambienteEspecie === 'Aquatico'">
+          <app-planta-visual [estagioVisual]="getEstagioVisual()" [nivelSaude]="getNivelSaude(planta)"
+            [nivelAgua]="getNivelAgua(planta)" [nivelFelicidade]="getNivelFelicidade(planta)" [tamanho]="280">
+          </app-planta-visual>
+        </div>
+        <div class="planta-info">
+          <h2>{{ planta.apelido }}</h2>
+          <p class="especie">{{ planta.especieNomePopular || 'Espécie' }}</p>
+          <div class="fase-badge">{{ fase.nome || 'Fase ' + planta.faseId }}</div>
+        </div>
+        <div class="level-badge" [class.level-up]="evolucaoAnimada">
+          <span>FASE</span>
+          <strong>{{ fase.ordem || planta.faseId }}</strong>
+        </div>
+      </div>
+      <div *ngIf="fase.imagem" class="fase-imagem-wrapper">
+        <span>IMAGEM DA FASE</span>
+        <img [src]="fase.imagem" [alt]="'Imagem da planta na fase ' + (fase.nome || fase.ordem)" />
+      </div>
+    </div>
+
+    <div class="care-intro">
+      <div>
+        <h1>Cuidados</h1>
+        <p>Regue, adube e posicione sua planta.</p>
+      </div>
+      <div class="sun-mark"><ion-icon name="sunny-outline"></ion-icon></div>
+    </div>
+
+    <!-- Status da planta -->
+    <div class="status-section" [class.cuidado-animado]="cuidadoAnimado">
+      <div class="status-item">
+        <div class="status-label">
+          <ion-icon name="alert-circle-outline" [style.color]="getCorEstresseStatus()"></ion-icon>
+          <span>Estresse</span>
+          <span class="status-value">{{ planta.estresse ?? 0 }}%</span>
+        </div>
+        <div class="status-bar">
+          <div class="status-bar-fill" [style.width.%]="planta.estresse ?? 0"
+            [style.background]="getCorEstresseStatus()"></div>
+        </div>
+      </div>
+      <div class="status-item">
+        <div class="status-label">
+          <ion-icon name="shield-checkmark-outline" [style.color]="getCorSaudeStatus()"></ion-icon>
+          <span>Saúde</span>
+          <span class="status-value">{{ planta.saude }}%</span>
+        </div>
+        <div class="status-bar">
+          <div class="status-bar-fill" [style.width.%]="planta.saude" [style.background]="getCorSaudeStatus()"></div>
+        </div>
+      </div>
+      <div class="status-item">
+        <div class="status-label">
+          <ion-icon name="sparkles-outline" style="color: #2D6A4F;"></ion-icon>
+          <span>XP</span>
+          <span class="status-value">{{ getXpTexto() }}</span>
+        </div>
+        <div class="status-bar">
+          <div class="status-bar-fill" [style.width.%]="getProgressoXP()"
+            style="background: linear-gradient(90deg, #2D6A4F, #52B788);"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Indicador de saúde geral -->
+    <div class="saude-indicador" [style.color]="getSaudeColor(planta)" [style.borderColor]="getSaudeColor(planta)">
+      <ion-icon size="large" [name]="getStatusIcon(planta)"></ion-icon>
+      <span>Saúde: {{ getSaudeLabel(planta) }}</span>
+    </div>
+    <div *ngIf="estaMorta()" class="planta-morta">
+      <ion-icon name="sad-outline"></ion-icon>
+      <div>
+        <strong>Esta planta morreu.</strong>
+        <p>Ela não pode mais receber cuidados ou ser replantada. O histórico continua disponível.</p>
+      </div>
+    </div>
+
+    <!-- Controles de cuidado -->
+    <div class="cuidados-section">
+      <div class="section-heading">
+        <div>
+          <h3>Cuidados da planta</h3>
+        </div>
+        <span class="quality-pill">
+          {{ planta.posicaoAtual === 'SOMBRA' ? 'Na sombra' : planta.posicaoAtual === 'SOL_PLENO' ? 'Sol pleno' :
+          'Meia-sombra' }}
+        </span>
+      </div>
+      <div class="status-mini">
+        <div class="status-mini-icon"><ion-icon name="water-outline" style="color: #4A9FCA;"></ion-icon></div>
+        <div class="status-mini-body">
+          <div class="status-mini-header">
+            <span>Água no solo</span>
+            <strong [style.color]="getCorNivel(getNivelAgua(planta))">{{ getLabelAgua(planta) }}</strong>
+          </div>
+          <div class="mini-bar">
+            <div class="mini-bar-fill" [style.width.%]="planta.aguaAtual ?? 0" style="background: #4A9FCA;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="status-mini">
+        <div class="status-mini-icon"><ion-icon name="leaf-outline" style="color: #2D6A4F;"></ion-icon></div>
+        <div class="status-mini-body">
+          <div class="status-mini-header">
+            <span>Nutrientes</span>
+            <strong [style.color]="getCorNivel(getNivelNutrientes(planta))">{{ getLabelNutrientes(planta) }}</strong>
+          </div>
+          <div class="mini-bar">
+            <div class="mini-bar-fill" [style.width.%]="planta.nutrientesAtual ?? 0" style="background: #2D6A4F;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="status-mini">
+        <div class="status-mini-icon"><ion-icon name="sunny-outline" style="color: #F5A623;"></ion-icon></div>
+        <div class="status-mini-body">
+          <div class="status-mini-header">
+            <span>Luz acumulada</span>
+            <strong [style.color]="getCorNivel(getNivelLuz(planta))">{{ getLabelLuz(planta) }}</strong>
+          </div>
+          <div class="mini-bar">
+            <div class="mini-bar-fill" [style.width.%]="planta.luzAtual ?? 0" style="background: #F5A623;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="acoes-grid">
+        <ion-button expand="block" class="btn-acao btn-regar" [class.indisponivel]="!podeRegar()" (click)="regar()" [disabled]="cuidando || salvandoEvolucao || !podeRegar()">
+          <ion-icon name="water-outline" slot="start"></ion-icon>
+          <span>{{ estaMorta() ? 'Planta morta' : podeRegar() ? 'Regar (+10%)' : 'Solo no máximo' }}</span>
+        </ion-button>
+        <ion-button expand="block" class="btn-acao btn-adubar" [class.indisponivel]="!podeAdubar()" (click)="adubar()" [disabled]="cuidando || salvandoEvolucao || !podeAdubar()">
+          <ion-icon name="leaf-outline" slot="start"></ion-icon>
+          <span>{{ estaMorta() ? 'Planta morta' : podeAdubar() ? 'Adubar' : 'Adubada recentemente' }}</span>
+        </ion-button>
+      </div>
+      <div class="section-subheading"><span>Exposição solar</span></div>
+      <div class="posicoes-grid">
+        <ion-button fill="outline" size="small" [class.ativa]="planta.posicaoAtual === 'SOMBRA'"
+          (click)="moverPara('SOMBRA')" [disabled]="cuidando || estaMorta()">
+          <ion-icon name="moon-outline"></ion-icon>Sombra
+        </ion-button>
+        <ion-button fill="outline" size="small" [class.ativa]="planta.posicaoAtual === 'MEIA_SOMBRA'"
+          (click)="moverPara('MEIA_SOMBRA')" [disabled]="cuidando || estaMorta()">
+          <ion-icon name="partly-sunny-outline"></ion-icon>Meia-sombra
+        </ion-button>
+        <ion-button fill="outline" size="small" [class.ativa]="planta.posicaoAtual === 'SOL_PLENO'"
+          (click)="moverPara('SOL_PLENO')" [disabled]="cuidando || estaMorta()">
+          <ion-icon name="sunny-outline"></ion-icon>Sol pleno
+        </ion-button>
+      </div>
+    </div>
+
+    <section class="replant-section">
+      <div>
+        <h3>Replantar em outro solo</h3>
+        <p>Mudar a planta para um novo solo pode causar estresse. Cada replantio reduz 35 pontos percentuais da saúde e redefine a umidade e os nutrientes para 60%.</p>
+      </div>
+      <ion-button class="btn-replantar" (click)="solicitarReplantio()"
+        [disabled]="cuidando || salvandoEvolucao || !podeReplantar()">
+        <ion-icon name="leaf-outline" slot="start"></ion-icon>
+        {{ estaMorta() ? 'Planta morta' : 'Replantar' }}
+      </ion-button>
+    </section>
+
+    <section class="inspection-section">
+      <div class="inspection-heading">
+        <div class="inspection-icon"><ion-icon name="eye-outline"></ion-icon></div>
+        <div>
+          <h3>Observar planta</h3>
+          <p>Procure sinais de pragas e acompanhe a saúde.</p>
+        </div>
+      </div>
+      <p class="inspection-note">Na simulação, uma infestação ativa pode reduzir a saúde gradualmente. Inspecione regularmente.</p>
+      <ion-button expand="block" class="btn-observar" (click)="observarPlanta()" [disabled]="inspecionando || cuidando">
+        <ion-icon name="eye-outline" slot="start"></ion-icon>
+        {{ inspecionando ? 'Observando...' : 'Observar agora' }}
+      </ion-button>
+
+      <div *ngIf="inspecao" class="inspection-result"
+        [class.inspection-detected]="inspecao.pragaEncontrada"
+        [class.inspection-treated]="inspecao.tratamentoAplicado">
+        <h4>
+          {{ inspecao.tratamentoAplicado ? 'Tratamento registrado' : inspecao.pragaEncontrada ? 'Sinais identificados' : 'Sem sinais detectados' }}
+        </h4>
+        <p>{{ inspecao.mensagem }}</p>
+        <div *ngIf="inspecao.pragaEncontrada">
+          <p><strong>Possível praga:</strong> {{ inspecao.pragaNome }}</p>
+          <p><strong>Sinais para procurar:</strong> {{ inspecao.sintomas }}</p>
+          <p class="inspection-real-life">Na vida real, confirme a identificação antes de tratar. Pulgões podem ser removidos com água em jato suave ou tratados com produto próprio, sempre seguindo o rótulo.</p>
+          <ion-button class="btn-tratar" (click)="solicitarTratamentoPraga()"
+            [disabled]="cuidando || !inspecao.podeTratar">
+            <ion-icon name="medkit-outline" slot="start"></ion-icon>
+            Aplicar tratamento
+          </ion-button>
+        </div>
+      </div>
+    </section>
+
+    <section class="care-guides-section">
+      <div class="care-guides-heading">
+        <div>
+          <h3>Cuidados na prática</h3>
+          <p>Entenda o que observar e como cada cuidado ajuda a planta.</p>
+        </div>
+      </div>
+
+      <ion-accordion-group>
+        <ion-accordion value="rega">
+          <ion-item slot="header" lines="none">
+            <ion-icon name="water-outline" slot="start" color="primary"></ion-icon>
+            <ion-label>Rega: observe o substrato</ion-label>
+          </ion-item>
+          <div slot="content" class="care-guide-content">
+            <p>Não se baseie apenas no calendário. Toque o substrato antes de regar; se ainda estiver úmido, aguarde. Para a maioria das plantas em vaso, quando for hora de regar, molhe o substrato devagar e deixe o excesso escorrer pelos furos de drenagem. Não deixe água acumulada no pratinho.</p>
+            <p *ngIf="fase.regasPorSemana !== null && fase.regasPorSemana !== undefined" class="care-guide-reference">
+              Para esta fase, o cadastro indica {{ fase.regasPorSemana }} {{ fase.regasPorSemana === 1 ? 'rega' : 'regas' }} por semana como referência. A necessidade real também muda com o vaso, o substrato, o clima e a estação.
+            </p>
+            <p *ngIf="fase.regasPorSemana === null || fase.regasPorSemana === undefined" class="care-guide-reference">
+              A frequência de rega não foi informada para esta fase. Observe o substrato e considere que vaso, clima e estação alteram a rapidez com que ele seca.
+            </p>
+          </div>
+        </ion-accordion>
+
+        <ion-accordion value="adubacao">
+          <ion-item slot="header" lines="none">
+            <ion-icon name="leaf-outline" slot="start" color="success"></ion-icon>
+            <ion-label>Adubação: dose certa importa</ion-label>
+          </ion-item>
+          <div slot="content" class="care-guide-content">
+            <p>O adubo fornece nutrientes, mas não substitui luz adequada, água ou um substrato saudável. Use um produto apropriado para a planta e siga a dose indicada no rótulo; excesso de adubo pode prejudicar as raízes.</p>
+            <p *ngIf="fase.adubacoesPorMes !== null && fase.adubacoesPorMes !== undefined" class="care-guide-reference">
+              Para esta fase, o cadastro indica {{ fase.adubacoesPorMes }} {{ fase.adubacoesPorMes === 1 ? 'adubação' : 'adubações' }} por mês como referência. A frequência e a dose reais dependem da planta e do produto utilizado.
+            </p>
+            <p *ngIf="fase.adubacoesPorMes === null || fase.adubacoesPorMes === undefined" class="care-guide-reference">
+              A frequência de adubação não foi informada para esta fase. Consulte as instruções do produto e as necessidades específicas da planta antes de aplicar.
+            </p>
+          </div>
+        </ion-accordion>
+
+        <ion-accordion value="luz">
+          <ion-item slot="header" lines="none">
+            <ion-icon name="sunny-outline" slot="start" color="warning"></ion-icon>
+            <ion-label>Luz: escolha e adapte o local</ion-label>
+          </ion-item>
+          <div slot="content" class="care-guide-content">
+            <p><strong>Referência cadastrada para esta fase: {{ getNomeLuzIdeal() }}.</strong> {{ getOrientacaoLuzIdeal() }}</p>
+            <p>Observe a planta depois de mudar o vaso de lugar. Uma adaptação gradual ajuda a evitar estresse, especialmente quando ela passa a receber mais sol direto.</p>
+          </div>
+        </ion-accordion>
+      </ion-accordion-group>
+
+      <p class="care-guides-note">
+        As frequências cadastradas orientam a simulação, mas não substituem a observação da planta: as condições reais variam com o ambiente e o modo de cultivo.
+      </p>
+    </section>
+
+    <!-- Feedback após cuidado -->
+    <div *ngIf="feedback" class="feedback-section" [class.evoluiu]="feedback.evoluiu"
+      [class.feedback-animado]="cuidadoAnimado">
+      <div class="feedback-icon"><ion-icon
+          [name]="feedback.evoluiu ? 'sparkles-outline' : 'checkmark-outline'"></ion-icon></div>
+      <p class="feedback-mensagem">{{ feedback.mensagem }}</p>
+      <div class="feedback-xp">
+        <span *ngIf="feedback.xpPlanta > 0">🌱 Planta: +{{ feedback.xpPlanta }} XP</span>
+        <span *ngIf="feedback.xpUsuario > 0">👤 Você: +{{ feedback.xpUsuario }} XP</span>
+      </div>
+    </div>
+
+    <div *ngIf="evolucaoAnimada" class="evolucao-overlay" role="status">
+      <div class="evolucao-rays"></div>
+      <div class="evolucao-content">
+        <ion-icon name="sparkles-outline"></ion-icon>
+        <span>Nova fase</span>
+        <strong>{{ faseAnteriorNome }}</strong>
+        <ion-icon name="arrow-forward-outline" class="evolucao-arrow"></ion-icon>
+        <strong>{{ faseNovaNome }}</strong>
+      </div>
+    </div>
+
+    <!-- Histórico de cuidados -->
+    <div class="historico-section">
+      <h4>📋 Últimos cuidados</h4>
+      <div *ngIf="carregandoHistorico" class="loading-small">
+        <ion-spinner name="crescent"></ion-spinner>
+      </div>
+      <div *ngIf="!carregandoHistorico && historico.length === 0" class="empty-historico">
+        <div class="empty-historico-icon"><ion-icon name="leaf-outline"></ion-icon></div>
+        <h5>Nenhum cuidado ainda</h5>
+        <p>Comece regando, adubando ou replantando para registrar seu primeiro cuidado.</p>
+      </div>
+      <div *ngFor="let reg of historico" class="historico-item">
+        <div class="historico-data">
+          <span class="data">{{ getTempoRelativo(reg) }}</span>
+          <span *ngIf="getXpRegistro(reg) > 0" class="xp">+{{ getXpRegistro(reg) }} XP</span>
+        </div>
+        <div class="historico-valores">
+          <div class="historico-acao" *ngIf="getTipoAcaoRegistro(reg)">
+            <span class="acao-emoji">{{ getIconeAcao(getTipoAcaoRegistro(reg)) }}</span>
+            <span class="acao-label" *ngIf="getTipoAcaoRegistro(reg) !== 'MOVER'">{{ getLabelAcao(getTipoAcaoRegistro(reg)) }}</span>
+            <span class="acao-label" *ngIf="getTipoAcaoRegistro(reg) === 'MOVER' && reg.valorAnterior != null && reg.valorNovo != null">
+              {{ getDescricaoMovimento(reg) }}
+            </span>
+          </div>
+          <div class="historico-mudanca" *ngIf="getTipoAcaoRegistro(reg) !== 'MOVER' && reg.valorAnterior != null && reg.valorNovo != null">
+            <span class="mudanca-de">{{ reg.valorAnterior }}%</span>
+            <ion-icon name="arrow-forward-outline"></ion-icon>
+            <span class="mudanca-para">{{ reg.valorNovo }}%</span>
+          </div>
+          <p *ngIf="getTipoAcaoRegistro(reg) === 'REPLANTAR' && reg.observacao" class="historico-observacao">
+            {{ reg.observacao }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</ion-content>
