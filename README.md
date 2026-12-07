@@ -65,5 +65,5 @@
 - Validação dos campos obrigatórios e prevenção de cadastros duplicados.
 - Perda de pontos de crescimento ou saúde da planta em caso de negligência nos cuidados.
 
-PDF:[Doc_3_Documentacao_do_Software_GROW-compactado.pdf](https://github.com/user-attachments/files/35988467/Doc_3_Documentacao_do_Software_GROW-compactado.pdf)
+PDF atualizado da documentação do projeto :[Doc_3_Documentacao_do_Software_GROW-compactado.pdf](https://github.com/user-attachments/files/35988467/Doc_3_Documentacao_do_Software_GROW-compactado.pdf)
 
