@@ -3,4 +3,5 @@
 export const environment = {
   production: true,
   apiUrl: 'https://grow-api-3a4s.onrender.com/api'  // ← URL DO RENDER
+ // apiUrl: 'http://localhost:8080/api'  
 };

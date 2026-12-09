@@ -1,6 +1,12 @@
-// src/app/pages/painel-professor/painel-professor.page.scss
-:host { --background: #F8FDF9; }
-ion-content { --background: #F8FDF9; }
+
+:host {
+  --background: #F8FDF9;
+  display: block;
+}
+
+ion-content {
+  --background: #F8FDF9;
+}
 
 .header-icon {
   color: var(--forest-600);
@@ -8,7 +14,11 @@ ion-content { --background: #F8FDF9; }
   vertical-align: middle;
 }
 
-.page-title { font-weight: 700; font-size: 17px; color: var(--forest-900); }
+.page-title {
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--forest-900);
+}
 
 .badge-papel {
   --background: var(--forest-100);
@@ -18,20 +28,39 @@ ion-content { --background: #F8FDF9; }
   margin-right: 8px;
 }
 
+/* ESTADOS VAZIOS */
 .estado-vazio {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 48px 24px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 48px 16px;
   color: var(--forest-700);
 
-  .icone-vazio { font-size: 56px; color: var(--forest-400); margin-bottom: 12px; }
-  h2 { margin: 0 0 8px; font-weight: 700; }
-  p { color: #6b7280; max-width: 320px; }
+  .icone-vazio {
+    font-size: 56px;
+    color: var(--forest-400);
+    margin-bottom: 12px;
+  }
+
+  h2 {
+    width: 100%;
+    margin: 0 0 8px;
+    font-weight: 700;
+  }
+
+  p {
+    width: 100%;
+    color: #6b7280;
+    max-width: 360px;
+    margin: 0 auto;
+  }
 }
 
+/* SELETOR DE TURMAS */
 .chips-turmas {
   display: flex;
   gap: 8px;
@@ -40,87 +69,58 @@ ion-content { --background: #F8FDF9; }
   margin-bottom: 8px;
 }
 
-/* ========== BANNER / CABEÇALHO DA TURMA ========== */
+/* CABEÇALHO DA TURMA */
 .card-header-turma {
-  background: linear-gradient(135deg, #1B4332, #2D6A4F);
-  border-radius: 20px;
-  padding: 16px 20px;
+  background: linear-gradient(135deg, var(--forest-700), var(--forest-900));
+  border-radius: 18px;
+  padding: 20px;
   color: #fff;
   margin-bottom: 16px;
 
-  .banner-content {
+  .tag-topo {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 12px;
-
-    .banner-icon {
-      font-size: 28px;
-      color: #B7E4C7;
-      flex-shrink: 0;
-    }
-
-    h2 {
-      font-size: 18px;
-      font-weight: 800;
-      margin: 0;
-      line-height: 1.25;
-    }
-
-    p {
-      font-size: 12px;
-      color: #95D5B2;
-      margin: 2px 0 0;
-    }
-  }
-
-  .codigo-turma {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(255, 255, 255, 0.15);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    color: #fff;
-    border-radius: 10px;
-    padding: 6px 12px;
-    margin: 0 0 12px;
-    font-family: inherit;
+    gap: 6px;
     font-size: 12px;
-    cursor: pointer;
-
-    strong { letter-spacing: 1px; }
+    letter-spacing: 0.5px;
+    opacity: 0.85;
+    margin-bottom: 10px;
   }
 
-  .banner-stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+  h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+  }
 
-    .stat-item {
-      text-align: center;
-      padding: 8px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
+  p {
+    margin: 2px 0 16px;
+    opacity: 0.85;
+    font-size: 13px;
+  }
 
-      ion-icon {
-        font-size: 16px;
-        color: #95D5B2;
-      }
+  .stats-turma {
+    display: flex;
+    gap: 24px;
 
-      span {
-        font-size: 16px;
-        font-weight: 700;
-        display: block;
-      }
+    div {
+      display: flex;
+      flex-direction: column;
+    }
 
-      small {
-        font-size: 10px;
-        color: #95D5B2;
-      }
+    strong {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    span {
+      font-size: 11px;
+      opacity: 0.8;
     }
   }
 }
 
+/* ABAS */
 .segmento-abas {
   --background: #fff;
   border-radius: 14px;
@@ -128,7 +128,13 @@ ion-content { --background: #F8FDF9; }
   border: 1px solid var(--forest-100);
 }
 
-.lista-alunos, .lista-atividades { display: flex; flex-direction: column; gap: 12px; }
+/* ALUNOS */
+.lista-alunos,
+.lista-atividades {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
 
 .card-aluno {
   background: #fff;
@@ -144,35 +150,74 @@ ion-content { --background: #F8FDF9; }
   margin-bottom: 12px;
 
   .avatar-aluno {
-    width: 40px; height: 40px; border-radius: 12px;
-    background: var(--forest-700); color: #fff;
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 700; font-size: 14px; flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--forest-700);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
 
-    &.pequeno { width: 32px; height: 32px; font-size: 12px; }
+    &.pequeno {
+      width: 32px;
+      height: 32px;
+      font-size: 12px;
+    }
   }
 
   .info-aluno {
     flex: 1;
+
     .nome-e-badge {
-      display: flex; align-items: center; gap: 8px;
-      strong { font-size: 14px; color: var(--forest-900); }
-      ion-badge { font-size: 10px; }
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      strong {
+        font-size: 14px;
+        color: var(--forest-900);
+      }
+
+      ion-badge {
+        font-size: 10px;
+      }
     }
-    p { margin: 2px 0 0; font-size: 12px; color: #6b7280; }
+
+    p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #6b7280;
+    }
   }
 
-  .seta { color: #9ca3af; }
+  .seta {
+    color: #9ca3af;
+  }
 }
 
-.barras-aluno { display: flex; flex-direction: column; gap: 8px; }
+.barras-aluno {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 
 .barra-item {
   .barra-legenda {
-    display: flex; justify-content: space-between;
-    font-size: 11px; color: var(--forest-700); margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--forest-700);
+    margin-bottom: 4px;
   }
-  ion-progress-bar { border-radius: 6px; height: 7px; }
+
+  ion-progress-bar {
+    border-radius: 6px;
+    height: 7px;
+  }
 }
 
 .motivo-atencao {
@@ -184,55 +229,232 @@ ion-content { --background: #F8FDF9; }
   border-radius: 8px;
 }
 
+/* ATIVIDADES */
 .card-atividade {
-  display: flex; align-items: center; gap: 12px;
-  background: #fff; border: 1px solid var(--forest-100); border-radius: 14px; padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid var(--forest-100);
+  border-radius: 14px;
+  padding: 12px 14px;
 
-  strong { font-size: 13px; color: var(--forest-900); }
-  p { margin: 2px 0 0; font-size: 11px; color: #9ca3af; }
-}
+  strong {
+    font-size: 13px;
+    color: var(--forest-900);
+  }
 
-.icone-atividade {
-  width: 36px; height: 36px; border-radius: 50%;
-  background: var(--forest-100); color: var(--forest-700);
-  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-
-  &.vencida { background: #fee2e2; color: #b91c1c; }
-}
-
-.grid-stats { padding: 0; margin-bottom: 8px; ion-col { padding: 6px; } }
-
-.card-stat {
-  background: #fff; border: 1px solid var(--forest-100); border-radius: 16px; padding: 14px;
-  h3 { margin: 8px 0 2px; font-size: 20px; font-weight: 700; color: var(--forest-800); }
-  p { margin: 0; font-size: 12px; color: #6b7280; }
-
-  .icone-stat {
-    width: 34px; height: 34px; border-radius: 10px;
-    display: flex; align-items: center; justify-content: center; font-size: 16px;
-    &.verde { background: var(--forest-100); color: var(--forest-700); }
-    &.azul { background: #e0f2fe; color: #0284c7; }
-    &.amarelo { background: #fef3c7; color: #b45309; }
+  p {
+    margin: 2px 0 0;
+    font-size: 11px;
+    color: #9ca3af;
   }
 }
 
-.titulo-secao { font-size: 15px; font-weight: 700; color: var(--forest-800); margin: 16px 0 10px; }
+.icone-atividade {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--forest-100);
+  color: var(--forest-700);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 
-.lista-atencao { display: flex; flex-direction: column; gap: 10px; }
-
-.item-atencao {
-  display: flex; align-items: center; gap: 10px;
-  background: #fffaf0; border: 1px solid #f6c453; border-radius: 12px; padding: 10px 12px;
-
-  strong { font-size: 13px; color: #7a5b00; }
-  p { margin: 2px 0 0; font-size: 11px; color: #7a5b00; }
+  &.vencida {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
 }
 
-.feed-vazio { text-align: center; color: #9ca3af; font-size: 13px; padding: 24px 0; }
-/* ========== AÇÕES DO PROFESSOR (criar / excluir) ========== */
-.btn-nova-atividade { margin: 0 0 14px; }
-.btn-vazio { width: auto; padding: 12px 22px; margin-top: 16px; }
+/* RELATÓRIO */
+.grid-stats {
+  padding: 0;
+  margin-bottom: 8px;
 
+  ion-col {
+    padding: 6px;
+  }
+}
+
+.card-stat {
+  background: #fff;
+  border: 1px solid var(--forest-100);
+  border-radius: 16px;
+  padding: 14px;
+
+  h3 {
+    margin: 8px 0 2px;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--forest-800);
+  }
+
+  p {
+    margin: 0;
+    font-size: 12px;
+    color: #6b7280;
+  }
+
+  .icone-stat {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+
+    &.verde {
+      background: var(--forest-100);
+      color: var(--forest-700);
+    }
+
+    &.azul {
+      background: #e0f2fe;
+      color: #0284c7;
+    }
+
+    &.amarelo {
+      background: #fef3c7;
+      color: #b45309;
+    }
+  }
+}
+
+.titulo-secao {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--forest-800);
+  margin: 16px 0 10px;
+}
+
+.lista-atencao {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.item-atencao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fffaf0;
+  border: 1px solid #f6c453;
+  border-radius: 12px;
+  padding: 10px 12px;
+
+  strong {
+    font-size: 13px;
+    color: #7a5b00;
+  }
+
+  p {
+    margin: 2px 0 0;
+    font-size: 11px;
+    color: #7a5b00;
+  }
+}
+
+.feed-vazio {
+  text-align: center;
+  color: #9ca3af;
+  font-size: 13px;
+  padding: 24px 0;
+}
+
+/* CÓDIGO DA TURMA */
+.codigo-turma {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  border-radius: 10px;
+  padding: 6px 12px;
+  margin: -6px 0 16px;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+
+  strong {
+    letter-spacing: 1px;
+  }
+}
+
+/* BOTÕES PADRONIZADOS */
+.btn-criar,
+.btn-acao-planta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  box-sizing: border-box;
+  padding: 14px 20px;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+
+  ion-icon {
+    font-size: 21px;
+    flex-shrink: 0;
+  }
+
+  &:active {
+    transform: scale(0.99);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.btn-criar {
+  background: linear-gradient(135deg, #2D6A4F, #40916C);
+  color: #fff;
+  border: none;
+  margin-top: 8px;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  ion-spinner {
+    --color: #fff;
+  }
+}
+
+/* BOTÃO DO ESTADO VAZIO */
+.btn-vazio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: none;
+  min-height: 54px;
+  margin-top: 20px;
+  box-sizing: border-box;
+}
+
+/* BOTÃO CRIAR TURMA NA LISTA */
+.btn-nova-turma-lista {
+  width: 100%;
+  margin-top: 8px;
+}
+
+/* AÇÕES DA TURMA */
 .acoes-turma {
   display: flex;
   justify-content: center;
@@ -241,9 +463,11 @@ ion-content { --background: #F8FDF9; }
   .acao-chip {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 9px 16px;
-    border-radius: 999px;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 10px 18px;
+    border-radius: 12px;
     font-size: 13px;
     font-weight: 600;
     font-family: inherit;
@@ -257,8 +481,10 @@ ion-content { --background: #F8FDF9; }
   }
 }
 
-/* ========== MODAIS ========== */
-ion-modal { --border-radius: 20px; }
+/* MODAIS */
+ion-modal {
+  --border-radius: 20px;
+}
 
 .modal-header-info {
   display: flex;
@@ -267,24 +493,46 @@ ion-modal { --border-radius: 20px; }
   margin-bottom: 22px;
 
   .modal-header-icon {
-    width: 44px; height: 44px; border-radius: 14px;
-    background: var(--forest-100); color: var(--forest-700);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 22px; flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--forest-100);
+    color: var(--forest-700);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
   }
-  h3 { margin: 0; font-size: 17px; font-weight: 800; color: var(--forest-900); }
-  p { margin: 2px 0 0; font-size: 12.5px; color: #6b8f74; }
+
+  h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--forest-900);
+  }
+
+  p {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: #6b8f74;
+  }
 }
 
 .form-group {
   margin-bottom: 16px;
 
   label {
-    display: block; font-size: 13px; font-weight: 600;
-    color: var(--forest-700); margin-bottom: 6px;
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--forest-700);
+    margin-bottom: 6px;
   }
 
-  ion-input, ion-select, ion-textarea {
+  ion-input,
+  ion-select,
+  ion-textarea {
     --background: #F8FDF9;
     --border-color: rgba(45, 106, 79, 0.15);
     --border-radius: 12px;
@@ -296,16 +544,20 @@ ion-modal { --border-radius: 20px; }
     font-size: 14px;
     color: #1B4332;
   }
-}
 
-.form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  small {
+    display: block;
+    margin-top: 6px;
+    color: #718176;
+    font-size: 11px;
+  }
 }
 
 .upload-area {
-  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
   padding: 24px;
   border: 2px dashed rgba(45, 106, 79, 0.25);
   border-radius: 14px;
@@ -313,64 +565,343 @@ ion-modal { --border-radius: 20px; }
   cursor: pointer;
   transition: all 0.2s;
 
-  ion-icon { font-size: 32px; color: #95D5B2; }
-  span { font-size: 14px; font-weight: 600; color: var(--forest-700); }
-  small { font-size: 11px; color: #6b8f74; }
-  &:hover { border-color: var(--forest-600); background: #F0FAF3; }
-}
+  ion-icon {
+    font-size: 32px;
+    color: #95D5B2;
+  }
 
-.arquivo-preview {
-  display: flex; align-items: center; gap: 10px;
-  padding: 12px 14px;
-  background: #E7F6EC;
-  border-radius: 12px;
-  border: 1px solid rgba(45, 106, 79, 0.15);
-
-  ion-icon:first-child { font-size: 24px; color: var(--forest-700); }
   span {
-    flex: 1; font-size: 13px; color: var(--forest-800); font-weight: 500;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--forest-700);
+    text-align: center;
+    overflow-wrap: anywhere;
   }
-  button {
-    background: transparent; border: 0; width: 28px; height: 28px; border-radius: 8px;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer; color: #c0392b;
-    &:hover { background: rgba(192, 57, 43, 0.1); }
+
+  small {
+    font-size: 11px;
+    color: #6b8f74;
+  }
+
+  &:hover {
+    border-color: var(--forest-600);
+    background: #F0FAF3;
   }
 }
 
-.btn-criar {
-  display: flex; align-items: center; justify-content: center; gap: 8px;
+/* LISTA DE TURMAS */
+.lista-turmas-professor {
+  display: grid;
+  gap: 12px;
+  padding: 8px 0 24px;
   width: 100%;
-  background: linear-gradient(135deg, #2D6A4F, #40916C);
-  color: #fff;
-  border: none;
-  padding: 15px;
-  border-radius: 14px;
-  font-size: 15px;
-  font-weight: 700;
+  box-sizing: border-box;
+}
+
+.intro-turmas h2 {
+  margin: 8px 0 5px;
+  color: #244d39;
+  font-size: 21px;
+  font-weight: 750;
+}
+
+.intro-turmas p {
+  margin: 0 0 8px;
+  color: #718176;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.card-turma-professor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 76px;
+  padding: 14px;
+  text-align: left;
+  color: #244d39;
+  background: #fff;
+  border: 1px solid #e3ebe5;
+  border-radius: 13px;
   cursor: pointer;
-  margin-top: 8px;
+  box-sizing: border-box;
+}
+
+.icone-card-turma {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 11px;
+  background: #e9f3eb;
+  color: #39745b;
+  font-size: 22px;
+}
+
+.texto-card-turma {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+
+  strong {
+    font-size: 15px;
+  }
+
+  small {
+    color: #77867c;
+    font-size: 12px;
+  }
+}
+
+.card-turma-professor > ion-icon {
+  color: #849188;
+  font-size: 19px;
+}
+
+.voltar-turmas {
+  margin: 0 0 8px -8px;
+}
+
+/* ABA PLANTAS */
+.aba-plantas {
+  display: block;
+  width: 100%;
+  max-width: none;
+  padding-bottom: 12px;
+  box-sizing: border-box;
+}
+
+.cabecalho-plantas {
+  width: 100%;
+  margin: 8px 0 16px;
+
+  h2 {
+    margin: 0 0 5px;
+    color: #183d2e;
+    font-size: 20px;
+    font-weight: 750;
+  }
+
+  p {
+    margin: 0;
+    color: #718176;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+}
+
+/* BOTÕES LADO A LADO */
+.acoes-plantas {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  width: 100%;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.aba-plantas .acoes-plantas .btn-acao-planta {
+  display: flex;
+  flex: 1 1 50%;
+  align-items: center;
+  justify-content: center;
+  width: 50%;
+  min-width: 0;
+  height: 48px;
+  min-height: 48px;
+  margin: 0;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  border-radius: 12px;
   font-family: inherit;
-
-  span { display: inline-flex; align-items: center; gap: 8px; }
-  ion-icon { font-size: 20px; }
-  ion-spinner { --color: #fff; }
-  &:disabled { opacity: 0.7; cursor: not-allowed; }
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
 }
 
+.aba-plantas .acoes-plantas .btn-acao-planta.principal {
+  background: #2D6A4F;
+  border: 1px solid #2D6A4F;
+  color: #ffffff;
+}
+
+.aba-plantas .acoes-plantas .btn-acao-planta.secundario {
+  background: #40916C;
+  border: 1px solid #40916C;
+  color: #ffffff;
+}
+
+.aba-plantas .acoes-plantas .btn-acao-planta ion-icon {
+  font-size: 19px;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.aba-plantas .acoes-plantas .btn-acao-planta:active {
+  opacity: 0.8;
+}
+
+/* LISTA DE PLANTAS */
+.lista-plantas-painel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.item-planta-painel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid #e1ebe3;
+  border-radius: 14px;
+  padding: 12px;
+  box-sizing: border-box;
+
+  > img,
+  .mini-icone-planta {
+    width: 64px;
+    height: 64px;
+    flex: 0 0 64px;
+    border-radius: 10px;
+  }
+
+  > img {
+    object-fit: cover;
+  }
+}
+
+.mini-icone-planta {
+  display: grid;
+  place-items: center;
+  background: #e9f3eb;
+  color: #39745b;
+  font-size: 27px;
+}
+
+.info-planta-painel {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+
+  strong {
+    color: #183d2e;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  small {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #718176;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .nome-cientifico {
+    font-style: italic;
+  }
+}
+
+.btn-remover-planta {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border: 0;
+  border-radius: 10px;
+  background: #fff1f0;
+  color: #c0392b;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.estado-plantas-vazio {
+  padding-top: 30px;
+  padding-bottom: 30px;
+
+  h3 {
+    margin: 0 0 6px;
+    color: #183d2e;
+  }
+
+  p {
+    margin: 0;
+    font-size: 13px;
+  }
+}
+
+.estado-modal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  color: #718176;
+
+  ion-spinner {
+    color: #2D6A4F;
+  }
+}
+
+/* RESPONSIVIDADE */
 @media (max-width: 480px) {
-  .form-row { grid-template-columns: 1fr; }
-}
+  .card-header-turma {
+    padding: 16px;
 
-.lista-turmas-professor { display:grid; gap:12px; padding:8px 0 24px; }
-.intro-turmas h2 { margin:8px 0 5px; color:#244d39; font-size:21px; font-weight:750; }
-.intro-turmas p { margin:0 0 8px; color:#718176; font-size:14px; line-height:1.45; }
-.card-turma-professor { display:flex; align-items:center; gap:12px; width:100%; min-height:76px; padding:14px; text-align:left; color:#244d39; background:#fff; border:1px solid #e3ebe5; border-radius:13px; }
-.icone-card-turma { display:grid; place-items:center; width:44px; height:44px; flex:0 0 44px; border-radius:11px; background:#e9f3eb; color:#39745b; font-size:22px; }
-.texto-card-turma { display:flex; flex:1; min-width:0; flex-direction:column; gap:4px; }
-.texto-card-turma strong { font-size:15px; }
-.texto-card-turma small { color:#77867c; font-size:12px; }
-.card-turma-professor > ion-icon { color:#849188; font-size:19px; }
-.btn-nova-turma-lista { width:100%; }
-.voltar-turmas { margin:0 0 8px -8px; }
+    .stats-turma {
+      justify-content: space-between;
+      gap: 12px;
+    }
+  }
+
+  .btn-criar,
+  .btn-acao-planta {
+    min-height: 54px;
+    font-size: 14px;
+  }
+
+  .btn-vazio {
+    width: 100%;
+    max-width: none;
+  }
+
+  .aba-plantas .acoes-plantas .btn-acao-planta {
+    height: 48px;
+    min-height: 48px;
+    font-size: 12px;
+    padding: 8px 6px;
+    gap: 5px;
+  }
+
+  .item-planta-painel {
+    gap: 9px;
+    padding: 10px;
+
+    > img,
+    .mini-icone-planta {
+      width: 54px;
+      height: 54px;
+      flex-basis: 54px;
+    }
+  }
+
+  .btn-remover-planta {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+}

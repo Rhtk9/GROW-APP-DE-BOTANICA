@@ -21,6 +21,14 @@ export class EspecieService extends ApiService {
     return this.get<Especie[]>(`especies/turma/${turmaId}`);
   }
 
+  vincularExistente(turmaId: number, especieId: number, dataDisponibilidade: string): Observable<Especie> {
+    return this.post<Especie>(`especies/turma/${turmaId}/vincular`, { especieId, dataDisponibilidade });
+  }
+
+  desvincularExistente(turmaId: number, especieId: number): Observable<void> {
+    return this.delete<void>(`especies/turma/${turmaId}/vincular`, `${especieId}`);
+  }
+
   buscarPorId(id: number): Observable<Especie> {
     return this.get<Especie>(`especies/${id}`);
   }

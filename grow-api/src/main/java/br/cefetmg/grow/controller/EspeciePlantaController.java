@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -19,6 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import br.cefetmg.grow.dto.EspeciePlantaRequestDTO;
 import br.cefetmg.grow.dto.EspeciePlantaResponseDTO;
+import br.cefetmg.grow.dto.VincularEspecieTurmaRequestDTO;
 import br.cefetmg.grow.service.CloudinaryService;
 import br.cefetmg.grow.service.EspeciePlantaService;
 import br.cefetmg.grow.model.Usuario;
@@ -49,6 +51,25 @@ public class EspeciePlantaController {
             @PathVariable Long turmaId,
             @AuthenticationPrincipal Usuario usuario) {
         return ResponseEntity.ok(especiePlantaService.listarPorTurma(turmaId, usuario.getId()));
+    }
+
+    @PostMapping("/turma/{turmaId}/vincular")
+    @Operation(summary = "Vincular uma espécie existente do catálogo a uma turma")
+    public ResponseEntity<EspeciePlantaResponseDTO> vincularExistente(
+            @PathVariable Long turmaId,
+            @Valid @RequestBody VincularEspecieTurmaRequestDTO dto,
+            @AuthenticationPrincipal Usuario usuario) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(especiePlantaService.vincularExistente(turmaId, dto, usuario.getId()));
+    }
+
+    @DeleteMapping("/turma/{turmaId}/vincular/{especieId}")
+    @Operation(summary = "Remover vínculo de uma espécie com uma turma sem excluir do catálogo")
+    public ResponseEntity<Void> desvincularExistente(
+            @PathVariable Long turmaId, @PathVariable Long especieId,
+            @AuthenticationPrincipal Usuario usuario) {
+        especiePlantaService.desvincularExistente(turmaId, especieId, usuario.getId());
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/publicas")

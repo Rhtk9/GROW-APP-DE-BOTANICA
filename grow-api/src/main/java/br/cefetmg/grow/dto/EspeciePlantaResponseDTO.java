@@ -45,6 +45,8 @@ public class EspeciePlantaResponseDTO {
 
     private Long turmaId;
 
+    private LocalDate dataDisponibilidade;
+
     @Schema(description = "ID do usuário criador", example = "1")
     private Long usuarioId;
 

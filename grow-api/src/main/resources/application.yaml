@@ -1,9 +1,11 @@
 spring:
+  application:
+    name: grow1
   datasource:
-    url: ${DB_URL}
-    username: ${DB_USER}
-    password: ${DB_PASSWORD}
-    driver-class-name: org.postgresql.Driver 
+    url: ${DATASOURCE_URL:jdbc:mysql://localhost:3306/grow1}
+    username: ${DATASOURCE_USER:root}
+    password: ${DATASOURCE_PWD:}
+    driver-class-name: ${DATASOURCE_DRIVER:com.mysql.cj.jdbc.Driver}
   jpa:
     hibernate:
       ddl-auto: update
@@ -14,8 +16,8 @@ spring:
   mail:
     host: smtp.gmail.com
     port: 587
-    username: ${MAIL_USERNAME}
-    password: ${MAIL_PASSWORD}
+    username: mellanievict@gmail.com
+    password: amdjwqdkxiksuynq
     properties:
       mail:
         smtp:
@@ -32,11 +34,10 @@ task:
       enabled: true
 
 cloudinary:
-  cloud-name: ${CLOUDINARY_CLOUD_NAME}
-  api-key: ${CLOUDINARY_API_KEY}
-  api-secret: ${CLOUDINARY_API_SECRET}
+  cloud-name: whwnnsyd
+  api-key: 855813416484976
+  api-secret: dcNP2mLcjPDMavbd9oH8S2RdffE
 
-
-firebase:
+  firebase:
   config:
     path: classpath:firebase-service-account.json

@@ -8,7 +8,7 @@
     </div>
   </div>
 
-  <!-- MENU PRINCIPAL -->
+  <!-- INÍCIO -->
   <div class="menu-section">
     <ion-item lines="none" routerLink="/home">
       <ion-icon name="home-outline" slot="start"></ion-icon>
@@ -16,8 +16,9 @@
     </ion-item>
   </div>
 
-  <!-- ESPÉCIES E PLANTAS -->
+  <!-- PLANTAS -->
   <div class="menu-section">
+
     <ion-item lines="none" routerLink="/minhas-plantas">
       <ion-icon name="leaf-outline" slot="start"></ion-icon>
       <ion-label>Minhas Plantas</ion-label>
@@ -27,9 +28,10 @@
       <ion-icon name="flower-outline" slot="start"></ion-icon>
       <ion-label>Explorar Plantas</ion-label>
     </ion-item>
+
   </div>
 
-  <!-- TURMAS -->
+  <!-- TURMAS E VINCULAÇÃO -->
   <div class="menu-section">
 
     <ion-item
@@ -52,6 +54,21 @@
 
     </ion-item>
 
+    <!-- ABRE O FORMULÁRIO DE VINCULAÇÃO -->
+    <ion-item
+      lines="none"
+      routerLink="/responsavel"
+      [queryParams]="{ vincular: '1' }">
+
+      <ion-icon
+        name="people-circle-outline"
+        slot="start">
+      </ion-icon>
+
+      <ion-label>Vincular-se a um usuário</ion-label>
+
+    </ion-item>
+
   </div>
 
   <!-- PAINÉIS -->
@@ -67,8 +84,13 @@
       <ion-label>Painel Professor</ion-label>
     </ion-item>
 
+    <!-- PAINEL DO RESPONSÁVEL INDEPENDENTE -->
     <ion-item lines="none" routerLink="/responsavel">
-      <ion-icon name="people-circle-outline" slot="start"></ion-icon>
+      <ion-icon
+        name="people-outline"
+        slot="start">
+      </ion-icon>
+
       <ion-label>Painel Responsável</ion-label>
     </ion-item>
 
@@ -76,18 +98,31 @@
 
   <!-- OUTROS -->
   <div class="menu-section">
+
     <ion-item lines="none" routerLink="/mais-opcoes">
-      <ion-icon name="ellipsis-horizontal-outline" slot="start"></ion-icon>
+      <ion-icon
+        name="ellipsis-horizontal-outline"
+        slot="start">
+      </ion-icon>
+
       <ion-label>Mais Opções</ion-label>
     </ion-item>
+
   </div>
 
   <!-- SAIR -->
   <div class="logout">
+
     <ion-item button (click)="logout()" lines="none">
-      <ion-icon name="log-out-outline" color="danger" slot="start"></ion-icon>
+      <ion-icon
+        name="log-out-outline"
+        color="danger"
+        slot="start">
+      </ion-icon>
+
       <ion-label color="danger">Sair</ion-label>
     </ion-item>
+
   </div>
 
 </div>

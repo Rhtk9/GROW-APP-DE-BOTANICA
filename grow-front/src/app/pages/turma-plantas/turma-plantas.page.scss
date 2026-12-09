@@ -53,18 +53,53 @@ ion-content {
   color: #75877c;
 }
 
+/* BOTÕES DO PROFESSOR */
 .acoes-professor {
-  max-width: 360px;
-  margin-bottom: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  max-width: none;
+  gap: 12px;
+  margin: 20px 0 22px;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 .acoes-professor ion-button {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 56px;
+  margin: 0;
+  box-sizing: border-box;
+
   --background: #39745b;
-  --border-radius: 10px;
+  --background-hover: #2d6a4f;
+  --background-activated: #1b4332;
+  --color: #ffffff;
+  --border-color: #39745b;
+  --border-radius: 12px;
   --box-shadow: none;
+
+  font-size: 16px;
   font-weight: 700;
+  text-transform: none;
 }
 
+.acoes-professor ion-button::part(native) {
+  width: 100%;
+  min-height: 56px;
+  padding: 14px 20px;
+  color: #ffffff;
+}
+
+.acoes-professor ion-button ion-icon {
+  font-size: 22px;
+  color: #ffffff;
+}
+
+/* ESTADOS */
 .estado {
   min-height: 150px;
   display: flex;
@@ -99,6 +134,7 @@ ion-content {
   color: #b42318;
 }
 
+/* LISTA DE PLANTAS */
 .lista-plantas {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -153,6 +189,13 @@ ion-content {
   font-weight: 600;
 }
 
+.planta-info small {
+  display: block;
+  margin-top: 8px;
+  color: #75877c;
+}
+
+/* RESPONSIVIDADE */
 @media (max-width: 480px) {
   .cabecalho-turma {
     gap: 12px;
@@ -174,5 +217,16 @@ ion-content {
   .planta-card img {
     width: 76px;
     height: 76px;
+  }
+
+  .acoes-professor {
+    width: 100%;
+    max-width: none;
+  }
+
+  .acoes-professor ion-button {
+    width: 100%;
+    min-height: 56px;
+    font-size: 15px;
   }
 }

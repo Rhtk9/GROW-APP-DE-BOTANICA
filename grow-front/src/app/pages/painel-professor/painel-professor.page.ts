@@ -1,6 +1,11 @@
+
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { IonicModule, AlertController, ToastController } from '@ionic/angular';
+import {
+  IonicModule,
+  AlertController,
+  ToastController
+} from '@ionic/angular';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { addIcons } from 'ionicons';
@@ -12,7 +17,18 @@ import {
   documentAttachOutline,
   trashOutline,
   schoolOutline,
-  leafOutline
+  leafOutline,
+  peopleOutline,
+  barChartOutline,
+  arrowBackOutline,
+  chevronForwardOutline,
+  ribbonOutline,
+  trendingUpOutline,
+  flameOutline,
+  warningOutline,
+  calendarOutline,
+  searchOutline,
+  checkmarkCircleOutline
 } from 'ionicons/icons';
 
 import { ProfessorTurmaService } from '../../services/professor-turma.service';
@@ -22,18 +38,20 @@ import { PlantaUsuarioService } from '../../services/planta-usuario';
 import { FaseService } from '../../services/fase.service';
 import { AtividadeService } from '../../services/atividade.service';
 import { TurmaService } from '../../services/turma.service';
+import { EspecieService } from '../../services/especie.service';
 import { AuthService } from '../../core/services/auth.service';
 
 import { ProfessorTurma } from '../../model/professor-turma.model';
 import { Usuario } from '../../model/usuario.model';
 import { Atividade } from '../../model/atividade.model';
+import { Especie } from '../../model/especie.model';
 
 interface AlunoCard {
   usuario: Usuario;
   faseNivel: number;
   faseNome: string;
-  progresso: number; // %
-  saude: number; // %
+  progresso: number;
+  saude: number;
   atencao: boolean;
   motivoAtencao: string;
 }
@@ -57,6 +75,10 @@ export class PainelProfessorPage implements OnInit {
   alunos: AlunoCard[] = [];
   atividades: Atividade[] = [];
 
+  plantasDaTurma: Especie[] = [];
+  catalogoEspecies: Especie[] = [];
+  especiesDisponiveis: Especie[] = [];
+
   qtdAlunos = 0;
   progressoMedio = 0;
   streakMedio = 0;
@@ -65,24 +87,21 @@ export class PainelProfessorPage implements OnInit {
   isLoadingTurmas = true;
   isLoadingAlunos = false;
   isLoadingAtividades = false;
+  isLoadingPlantas = false;
+  isLoadingCatalogo = false;
   isSalvando = false;
 
-  // ---------- Modal criar turma ----------
+  // Modal criar turma
   modalCriarTurma = false;
-  novaTurma = { nome: '', descricao: '' };
-
-  // ---------- Modal criar atividade ----------
-  modalCriarAtividade = false;
-  novaAtividade = {
-    titulo: '',
-    descricao: '',
-    pontuacao: 100,
-    xp: 50,
-    dataEntrega: '',
-    tentativas: 3,
-    dificuldade: 1
+  novaTurma = {
+    nome: '',
+    descricao: ''
   };
-  arquivoSelecionado: File | null = null;
+
+  // Modal adicionar planta existente
+  modalAdicionarPlanta = false;
+  especieSelecionadaId: number | null = null;
+  dataDisponibilidade = '';
 
   private primeiraEntrada = true;
 
@@ -94,6 +113,7 @@ export class PainelProfessorPage implements OnInit {
     private faseService: FaseService,
     private atividadeService: AtividadeService,
     private turmaService: TurmaService,
+    private especieService: EspecieService,
     private authService: AuthService,
     private route: ActivatedRoute,
     private router: Router,
@@ -108,7 +128,18 @@ export class PainelProfessorPage implements OnInit {
       documentAttachOutline,
       trashOutline,
       schoolOutline,
-      leafOutline
+      leafOutline,
+      peopleOutline,
+      barChartOutline,
+      arrowBackOutline,
+      chevronForwardOutline,
+      ribbonOutline,
+      trendingUpOutline,
+      flameOutline,
+      warningOutline,
+      calendarOutline,
+      searchOutline,
+      checkmarkCircleOutline
     });
   }
 
@@ -116,10 +147,10 @@ export class PainelProfessorPage implements OnInit {
     this.carregarTurmasProfessor();
   }
 
-  // Recarrega ao voltar pra essa tela (ex.: veio de /turmas com ?turma=ID)
   ionViewWillEnter() {
     if (this.route.snapshot.queryParamMap.get('criar') === '1') {
       this.abrirCriarTurma();
+
       void this.router.navigate([], {
         relativeTo: this.route,
         queryParams: { criar: null },
@@ -132,6 +163,7 @@ export class PainelProfessorPage implements OnInit {
       this.primeiraEntrada = false;
       return;
     }
+
     this.carregarTurmasProfessor();
   }
 
@@ -139,9 +171,13 @@ export class PainelProfessorPage implements OnInit {
     return this.authService.currentUser?.id ?? null;
   }
 
-  // ---------- Turmas em que o usuário logado é professor ----------
+  // =====================================================
+  // TURMAS
+  // =====================================================
+
   async carregarTurmasProfessor(selecionarTurmaId?: number) {
     this.isLoadingTurmas = true;
+
     const id = this.professorId;
 
     if (!id) {
@@ -150,25 +186,41 @@ export class PainelProfessorPage implements OnInit {
     }
 
     try {
-      this.turmasProfessor = await this.professorTurmaService.listarPorUsuario(id).toPromise() || [];
+      this.turmasProfessor =
+        await this.professorTurmaService
+          .listarPorUsuario(id)
+          .toPromise() || [];
 
       if (this.turmasProfessor.length === 0) {
         this.turmaSelecionada = null;
         return;
       }
 
-      const turmaDaUrl = Number(this.route.snapshot.queryParamMap.get('turma')) || undefined;
+      const turmaDaUrl =
+        Number(this.route.snapshot.queryParamMap.get('turma')) || undefined;
+
       const alvoId = selecionarTurmaId ?? turmaDaUrl;
+
       if (alvoId) {
-        const alvo = this.turmasProfessor.find(t => t.turmaId === alvoId);
-        if (alvo) this.selecionarTurma(alvo);
-        else this.turmaSelecionada = null;
+        const alvo = this.turmasProfessor.find(
+          t => t.turmaId === alvoId
+        );
+
+        if (alvo) {
+          this.selecionarTurma(alvo);
+        } else {
+          this.turmaSelecionada = null;
+        }
       } else {
-        // Primeiro mostra os cards; o código só aparece após abrir uma turma.
         this.turmaSelecionada = null;
       }
+
     } catch (error) {
       console.error('Erro ao carregar turmas do professor:', error);
+      this.mostrarToast(
+        'Não foi possível carregar suas turmas.',
+        'danger'
+      );
     } finally {
       this.isLoadingTurmas = false;
     }
@@ -182,34 +234,373 @@ export class PainelProfessorPage implements OnInit {
   selecionarTurma(vinculo: ProfessorTurma) {
     this.turmaSelecionada = vinculo;
     this.abaAtiva = 'alunos';
+
     this.carregarAlunosDaTurma(vinculo.turmaId);
+    this.carregarAtividadesDaTurma(vinculo.turmaId);
+    this.carregarPlantasDaTurma(vinculo.turmaId);
   }
 
   selecionarAba(aba: Aba) {
     this.abaAtiva = aba;
-  }
 
-  abrirPlantasDaTurma() {
     if (!this.turmaSelecionada) return;
-    this.router.navigate(['/turma-plantas', this.turmaSelecionada.turmaId]);
+
+    if (aba === 'plantas') {
+      this.carregarPlantasDaTurma(
+        this.turmaSelecionada.turmaId
+      );
+    }
+
+    if (aba === 'alunos') {
+      this.carregarAlunosDaTurma(
+        this.turmaSelecionada.turmaId
+      );
+    }
   }
 
-  // ---------- Alunos da turma selecionada ----------
+  // =====================================================
+  // ATIVIDADES
+  // =====================================================
+
+  async carregarAtividadesDaTurma(turmaId: number) {
+    this.isLoadingAtividades = true;
+
+    try {
+      this.atividades =
+        await this.atividadeService
+          .listarPorTurma(turmaId)
+          .toPromise() || [];
+
+      this.atividades.sort((a: any, b: any) => {
+        return new Date(b.dataEntrega).getTime() -
+          new Date(a.dataEntrega).getTime();
+      });
+
+    } catch (error) {
+      console.error('Erro ao carregar atividades:', error);
+      this.atividades = [];
+    } finally {
+      this.isLoadingAtividades = false;
+    }
+  }
+
+  // =====================================================
+  // PLANTAS DA TURMA
+  // =====================================================
+
+  async carregarPlantasDaTurma(turmaId: number) {
+    this.isLoadingPlantas = true;
+
+    try {
+      this.plantasDaTurma =
+        await this.especieService
+          .listarPorTurma(turmaId)
+          .toPromise() || [];
+
+    } catch (error) {
+      console.error('Erro ao carregar plantas da turma:', error);
+
+      this.mostrarToast(
+        'Não foi possível carregar as plantas.',
+        'danger'
+      );
+    } finally {
+      this.isLoadingPlantas = false;
+    }
+  }
+
+  private async carregarCatalogoEspecies() {
+    this.isLoadingCatalogo = true;
+
+    try {
+      this.catalogoEspecies =
+        await this.especieService
+          .listar()
+          .toPromise() || [];
+
+      const idsVinculados = new Set(
+        this.plantasDaTurma.map(
+          p => Number((p as any).id)
+        )
+      );
+
+      this.especiesDisponiveis =
+        this.catalogoEspecies.filter(
+          especie =>
+            !idsVinculados.has(Number((especie as any).id))
+        );
+
+    } catch (error) {
+      console.error('Erro ao carregar catálogo:', error);
+
+      this.mostrarToast(
+        'Não foi possível carregar o catálogo.',
+        'danger'
+      );
+    } finally {
+      this.isLoadingCatalogo = false;
+    }
+  }
+
+  // =====================================================
+  // CRIAR NOVA PLANTA
+  // Abre a página de cadastro que já existe.
+  // =====================================================
+
+  async abrirModalCriarPlanta() {
+    if (!this.turmaSelecionada) {
+      this.mostrarToast(
+        'Selecione uma turma primeiro.',
+        'warning'
+      );
+      return;
+    }
+
+    const alert = await this.alertController.create({
+      header: 'Disponibilidade da planta',
+      message: 'Escolha a data em que os alunos poderão acessar esta planta.',
+      inputs: [
+        {
+          name: 'dataDisponibilidade',
+          type: 'date',
+          value: this.dataAtualLocal(),
+          min: this.dataAtualLocal()
+        }
+      ],
+      buttons: [
+        {
+          text: 'Cancelar',
+          role: 'cancel'
+        },
+        {
+          text: 'Continuar',
+          handler: (dados) => {
+            const data = dados.dataDisponibilidade;
+
+            if (!data) {
+              this.mostrarToast(
+                'Informe a data de disponibilidade.',
+                'warning'
+              );
+              return false;
+            }
+
+            this.router.navigate(
+              ['/cadastrar-especie'],
+              {
+                queryParams: {
+                  turmaId: this.turmaSelecionada!.turmaId,
+                  dataDisponibilidade: data
+                }
+              }
+            );
+
+            return true;
+          }
+        }
+      ]
+    });
+
+    await alert.present();
+  }
+
+  // =====================================================
+  // ADICIONAR PLANTA EXISTENTE
+  // =====================================================
+
+  async abrirModalAdicionarPlanta() {
+    if (!this.turmaSelecionada) {
+      this.mostrarToast(
+        'Selecione uma turma primeiro.',
+        'warning'
+      );
+      return;
+    }
+
+    this.especieSelecionadaId = null;
+    this.dataDisponibilidade = this.dataAtualLocal();
+
+    await this.carregarPlantasDaTurma(
+      this.turmaSelecionada.turmaId
+    );
+
+    await this.carregarCatalogoEspecies();
+
+    this.modalAdicionarPlanta = true;
+  }
+
+  fecharModalAdicionarPlanta() {
+    this.modalAdicionarPlanta = false;
+    this.especieSelecionadaId = null;
+  }
+
+  async confirmarAdicionarPlanta() {
+    if (!this.turmaSelecionada) return;
+
+    if (!this.especieSelecionadaId) {
+      this.mostrarToast(
+        'Selecione uma planta do catálogo.',
+        'warning'
+      );
+      return;
+    }
+
+    if (!this.dataDisponibilidade) {
+      this.mostrarToast(
+        'Informe a data de disponibilidade.',
+        'warning'
+      );
+      return;
+    }
+
+    this.isSalvando = true;
+
+    try {
+      await this.especieService
+        .vincularExistente(
+          this.turmaSelecionada.turmaId,
+          this.especieSelecionadaId,
+          this.dataDisponibilidade
+        )
+        .toPromise();
+
+      this.mostrarToast(
+        'Planta adicionada à turma!',
+        'success'
+      );
+
+      this.fecharModalAdicionarPlanta();
+
+      await this.carregarPlantasDaTurma(
+        this.turmaSelecionada.turmaId
+      );
+
+    } catch (error: any) {
+      console.error('Erro ao vincular planta:', error);
+
+      this.mostrarToast(
+        error.error?.message ||
+        'Não foi possível adicionar a planta.',
+        'danger'
+      );
+    } finally {
+      this.isSalvando = false;
+    }
+  }
+
+  // =====================================================
+  // REMOVER PLANTA DA TURMA
+  // Remove somente o vínculo. Não exclui a espécie.
+  // =====================================================
+
+  async removerPlantaDaTurma(planta: Especie) {
+    if (!this.turmaSelecionada) return;
+
+    const especieId = Number((planta as any).id);
+
+    if (!especieId) {
+      this.mostrarToast(
+        'Não foi possível identificar essa planta.',
+        'danger'
+      );
+      return;
+    }
+
+    const alert = await this.alertController.create({
+      header: 'Remover planta da turma',
+      message:
+        `Deseja remover "${planta.nomePopular}" desta turma? ` +
+        'A espécie continuará no catálogo do GROW e não será excluída.',
+      buttons: [
+        {
+          text: 'Cancelar',
+          role: 'cancel'
+        },
+        {
+          text: 'Remover',
+          role: 'destructive',
+          handler: async () => {
+            try {
+              await this.especieService
+                .desvincularExistente(
+                  this.turmaSelecionada!.turmaId,
+                  especieId
+                )
+                .toPromise();
+
+              this.mostrarToast(
+                'Planta removida da turma.',
+                'success'
+              );
+
+              await this.carregarPlantasDaTurma(
+                this.turmaSelecionada!.turmaId
+              );
+
+            } catch (error: any) {
+              console.error('Erro ao remover vínculo:', error);
+
+              this.mostrarToast(
+                error.error?.message ||
+                'Não foi possível remover a planta.',
+                'danger'
+              );
+            }
+          }
+        }
+      ]
+    });
+
+    await alert.present();
+  }
+
+  private dataAtualLocal(): string {
+    const hoje = new Date();
+
+    const ano = hoje.getFullYear();
+    const mes = String(hoje.getMonth() + 1).padStart(2, '0');
+    const dia = String(hoje.getDate()).padStart(2, '0');
+
+    return `${ano}-${mes}-${dia}`;
+  }
+
+  // =====================================================
+  // ALUNOS
+  // =====================================================
+
   async carregarAlunosDaTurma(turmaId: number) {
     this.isLoadingAlunos = true;
     this.alunos = [];
 
     try {
-      const vinculos = await this.usuarioTurmaService.listarPorTurma(turmaId).toPromise() || [];
+      const vinculos =
+        await this.usuarioTurmaService
+          .listarPorTurma(turmaId)
+          .toPromise() || [];
+
       const ativos = vinculos.filter(v => v.ativo);
+
       this.qtdAlunos = ativos.length;
 
-      const cards = await Promise.all(ativos.map(v => this.montarAlunoCard(v.usuarioId)));
-      this.alunos = cards.filter((c): c is AlunoCard => !!c);
+      const cards = await Promise.all(
+        ativos.map(v => this.montarAlunoCard(v.usuarioId))
+      );
 
-      this.progressoMedio = this.media(this.alunos.map(a => a.progresso));
-      this.streakMedio = this.media(this.alunos.map(a => a.usuario.sequenciaDias || 0));
-      this.qtdAtencao = this.alunos.filter(a => a.atencao).length;
+      this.alunos = cards.filter(
+        (c): c is AlunoCard => !!c
+      );
+
+      this.progressoMedio = this.media(
+        this.alunos.map(a => a.progresso)
+      );
+
+      this.streakMedio = this.media(
+        this.alunos.map(a => a.usuario.sequenciaDias || 0)
+      );
+
+      this.qtdAtencao =
+        this.alunos.filter(a => a.atencao).length;
+
     } catch (error) {
       console.error('Erro ao carregar alunos da turma:', error);
     } finally {
@@ -217,29 +608,56 @@ export class PainelProfessorPage implements OnInit {
     }
   }
 
-  private async montarAlunoCard(usuarioId: number): Promise<AlunoCard | null> {
+  private async montarAlunoCard(
+    usuarioId: number
+  ): Promise<AlunoCard | null> {
     try {
-      const usuario = await this.usuarioService.buscarPorId(usuarioId).toPromise();
+      const usuario =
+        await this.usuarioService
+          .buscarPorId(usuarioId)
+          .toPromise();
+
       if (!usuario) return null;
 
-      const plantas = await this.plantaUsuarioService.listarPorUsuario(usuarioId).toPromise() || [];
+      const plantas =
+        await this.plantaUsuarioService
+          .listarPorUsuario(usuarioId)
+          .toPromise() || [];
+
       let progresso = 0;
       let saude = 0;
       let faseNivel = 0;
       let faseNome = '—';
 
       if (plantas.length > 0) {
-        const planta = [...plantas].sort((a, b) => b.xpAtual - a.xpAtual)[0];
+        const planta = [...plantas].sort(
+          (a, b) => b.xpAtual - a.xpAtual
+        )[0];
+
         saude = planta.saude;
         faseNivel = planta.nivel;
-        faseNome = planta.faseNome || planta.especieNomePopular || '';
+        faseNome =
+          planta.faseNome ||
+          planta.especieNomePopular ||
+          '';
 
         try {
-          const fase = await this.faseService.buscarPorId(planta.faseId).toPromise();
+          const fase =
+            await this.faseService
+              .buscarPorId(planta.faseId)
+              .toPromise();
+
           const xpNecessario = fase?.xpNecessario || 0;
+
           progresso = xpNecessario > 0
-            ? Math.min(100, Math.round((planta.xpAtual / xpNecessario) * 100))
+            ? Math.min(
+                100,
+                Math.round(
+                  (planta.xpAtual / xpNecessario) * 100
+                )
+              )
             : 0;
+
         } catch {
           progresso = 0;
         }
@@ -247,35 +665,42 @@ export class PainelProfessorPage implements OnInit {
 
       const streak = usuario.sequenciaDias || 0;
       const atencao = saude < 40 || streak === 0;
+
       const motivoAtencao = saude < 40
         ? 'Planta com saúde baixa'
-        : (streak === 0 ? 'Sem sequência de estudo ativa' : '');
+        : (streak === 0
+          ? 'Sem sequência de estudo ativa'
+          : '');
 
-      return { usuario, faseNivel, faseNome, progresso, saude, atencao, motivoAtencao };
+      return {
+        usuario,
+        faseNivel,
+        faseNome,
+        progresso,
+        saude,
+        atencao,
+        motivoAtencao
+      };
+
     } catch (error) {
-      console.error(`Erro ao montar card do aluno ${usuarioId}:`, error);
+      console.error(
+        `Erro ao montar card do aluno ${usuarioId}:`,
+        error
+      );
       return null;
     }
   }
 
-  // ---------- Atividades da turma selecionada ----------
-  async carregarAtividadesDaTurma(turmaId: number) {
-    this.isLoadingAtividades = true;
-    try {
-      const lista = await this.atividadeService.listarPorTurma(turmaId).toPromise() || [];
-      this.atividades = lista.sort(
-        (a, b) => new Date(b.dataEntrega).getTime() - new Date(a.dataEntrega).getTime()
-      );
-    } catch (error) {
-      console.error('Erro ao carregar atividades da turma:', error);
-    } finally {
-      this.isLoadingAtividades = false;
-    }
-  }
+  // =====================================================
+  // CRIAR TURMA
+  // =====================================================
 
-  // ============ CRIAR TURMA ============
   abrirCriarTurma() {
-    this.novaTurma = { nome: '', descricao: '' };
+    this.novaTurma = {
+      nome: '',
+      descricao: ''
+    };
+
     this.modalCriarTurma = true;
   }
 
@@ -287,11 +712,15 @@ export class PainelProfessorPage implements OnInit {
     const nome = this.novaTurma.nome?.trim();
 
     if (!nome) {
-      this.mostrarToast('Digite o nome da turma', 'warning');
+      this.mostrarToast(
+        'Digite o nome da turma.',
+        'warning'
+      );
       return;
     }
 
     this.isSalvando = true;
+
     try {
       const payload = {
         nome,
@@ -300,16 +729,29 @@ export class PainelProfessorPage implements OnInit {
         usuarioId: this.professorId
       };
 
-      const turmaCriada = await this.turmaService.criar(payload as any).toPromise();
+      const turmaCriada =
+        await this.turmaService
+          .criar(payload as any)
+          .toPromise();
 
       if (turmaCriada?.id) {
-        this.mostrarToast('Turma criada com sucesso!', 'success');
+        this.mostrarToast(
+          'Turma criada com sucesso!',
+          'success'
+        );
+
         this.fecharModalCriarTurma();
+
         await this.carregarTurmasProfessor();
       }
+
     } catch (error: any) {
       console.error('Erro ao criar turma:', error);
-      this.mostrarToast(error.error?.message || 'Erro ao criar turma', 'danger');
+
+      this.mostrarToast(
+        error.error?.message || 'Erro ao criar turma.',
+        'danger'
+      );
     } finally {
       this.isSalvando = false;
     }
@@ -317,22 +759,38 @@ export class PainelProfessorPage implements OnInit {
 
   async copiarCodigo() {
     const codigo = this.turmaSelecionada?.turmaCodigo;
+
     if (!codigo) return;
+
     try {
       await navigator.clipboard.writeText(codigo);
-      this.mostrarToast('Código copiado!', 'success');
+
+      this.mostrarToast(
+        'Código copiado!',
+        'success'
+      );
     } catch {
-      this.mostrarToast(`Código da turma: ${codigo}`, 'primary');
+      this.mostrarToast(
+        `Código da turma: ${codigo}`,
+        'primary'
+      );
     }
   }
 
-  // ============ EXCLUIR TURMA ============
+  // =====================================================
+  // EXCLUIR TURMA
+  // =====================================================
+
   async excluirTurma() {
     const turma = this.turmaSelecionada;
+
     if (!turma) return;
 
     if (this.atividades.length > 0) {
-      this.mostrarToast('Não é possível excluir a turma com atividades.', 'danger');
+      this.mostrarToast(
+        'Não é possível excluir a turma com atividades.',
+        'danger'
+      );
       return;
     }
 
@@ -340,103 +798,50 @@ export class PainelProfessorPage implements OnInit {
       header: 'Excluir turma',
       message: `Excluir "${turma.turmaNome}"?\n\nAção irreversível.`,
       buttons: [
-        { text: 'Cancelar', role: 'cancel' },
+        {
+          text: 'Cancelar',
+          role: 'cancel'
+        },
         {
           text: 'Excluir',
           role: 'destructive',
           handler: async () => {
             try {
-              await this.turmaService.excluir(turma.turmaId).toPromise();
-              this.mostrarToast('Turma excluída!', 'success');
+              await this.turmaService
+                .excluir(turma.turmaId)
+                .toPromise();
+
+              this.mostrarToast(
+                'Turma excluída!',
+                'success'
+              );
+
               this.turmaSelecionada = null;
+
               await this.carregarTurmasProfessor();
+
             } catch (err: any) {
-              this.mostrarToast(err.error?.message || 'Erro ao excluir', 'danger');
+              this.mostrarToast(
+                err.error?.message || 'Erro ao excluir.',
+                'danger'
+              );
             }
           }
         }
       ]
     });
+
     await alert.present();
   }
 
-  // ============ CRIAR ATIVIDADE ============
-  abrirCriarAtividade() {
-    if (!this.turmaSelecionada) {
-      this.mostrarToast('Selecione uma turma primeiro', 'warning');
-      return;
-    }
-    this.novaAtividade = {
-      titulo: '',
-      descricao: '',
-      pontuacao: 100,
-      xp: 50,
-      dataEntrega: '',
-      tentativas: 3,
-      dificuldade: 1
-    };
-    this.arquivoSelecionado = null;
-    this.modalCriarAtividade = true;
-  }
+  // =====================================================
+  // HELPERS
+  // =====================================================
 
-  fecharModalCriarAtividade() {
-    this.modalCriarAtividade = false;
-    this.arquivoSelecionado = null;
-  }
-
-  onArquivoSelecionado(event: any) {
-    const file = event.target.files?.[0];
-    if (file) {
-      this.arquivoSelecionado = file;
-    }
-  }
-
-  removerArquivo() {
-    this.arquivoSelecionado = null;
-  }
-
-  async confirmarCriarAtividade() {
-    if (!this.turmaSelecionada) return;
-
-    if (!this.novaAtividade.titulo?.trim() || !this.novaAtividade.descricao?.trim() || !this.novaAtividade.dataEntrega) {
-      this.mostrarToast('Preencha todos os campos obrigatórios', 'warning');
-      return;
-    }
-
-    const dataEntrega = new Date(this.novaAtividade.dataEntrega);
-    if (dataEntrega < new Date()) {
-      this.mostrarToast('A data de entrega deve ser no futuro', 'warning');
-      return;
-    }
-
-    this.isSalvando = true;
-    try {
-      const atividade = new Atividade();
-      atividade.titulo = this.novaAtividade.titulo.trim();
-      atividade.descricao = this.novaAtividade.descricao.trim();
-      atividade.pontuacao = Number(this.novaAtividade.pontuacao) || 100;
-      atividade.xp = Number(this.novaAtividade.xp) || 50;
-      atividade.dataEntrega = this.novaAtividade.dataEntrega;
-      atividade.tentativas = Number(this.novaAtividade.tentativas) || 3;
-      atividade.status = 'ABERTA';
-      atividade.dificuldade = Number(this.novaAtividade.dificuldade) || 1;
-      atividade.turmaId = this.turmaSelecionada.turmaId;
-
-      await this.atividadeService.criar(atividade, this.arquivoSelecionado || undefined).toPromise();
-
-      this.mostrarToast('Atividade criada com sucesso!', 'success');
-      this.fecharModalCriarAtividade();
-      await this.carregarAtividadesDaTurma(this.turmaSelecionada.turmaId);
-    } catch (error: any) {
-      console.error('Erro ao criar atividade:', error);
-      this.mostrarToast(error.error?.message || 'Erro ao criar atividade', 'danger');
-    } finally {
-      this.isSalvando = false;
-    }
-  }
-
-  // ---------- Helpers ----------
-  private mostrarToast(message: string, color: string = 'primary') {
+  private mostrarToast(
+    message: string,
+    color: string = 'primary'
+  ) {
     this.toastController.create({
       message,
       duration: 3000,
@@ -448,14 +853,22 @@ export class PainelProfessorPage implements OnInit {
 
   private media(valores: number[]): number {
     if (valores.length === 0) return 0;
-    return Math.round(valores.reduce((s, v) => s + v, 0) / valores.length);
+
+    return Math.round(
+      valores.reduce((s, v) => s + v, 0) / valores.length
+    );
   }
 
   getIniciais(nome?: string): string {
     if (!nome) return '?';
+
     const partes = nome.trim().split(' ');
     const primeiras = partes[0]?.[0] || '';
-    const ultimas = partes.length > 1 ? partes[partes.length - 1][0] : '';
+
+    const ultimas = partes.length > 1
+      ? partes[partes.length - 1][0]
+      : '';
+
     return (primeiras + ultimas).toUpperCase();
   }
 

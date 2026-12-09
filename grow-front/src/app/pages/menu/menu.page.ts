@@ -1,16 +1,14 @@
-// src/app/pages/menu/menu.page.ts
+
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { RouterModule, Router } from '@angular/router';
 import {
   IonItem,
   IonLabel,
-  IonIcon,
-  IonList,
-  IonMenuButton
+  IonIcon
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
+
 import {
   homeOutline,
   leafOutline,
@@ -34,21 +32,19 @@ import { Usuario } from '../../model/usuario.model';
   styleUrls: ['./menu.page.scss'],
   standalone: true,
   imports: [
-    IonList,
     IonIcon,
     IonLabel,
     IonItem,
-    IonMenuButton,
     RouterModule,
-    CommonModule,
-    FormsModule
+    CommonModule
   ]
 })
 export class MenuPage implements OnInit {
+
   usuario: Usuario | null = null;
-  nomeUsuario: string = 'Usuário';
-  emailUsuario: string = '';
-  imagemUsuario: string = '';
+  nomeUsuario = 'Usuário';
+  emailUsuario = '';
+  imagemUsuario = '';
 
   constructor(
     private authService: AuthService,
@@ -73,13 +69,13 @@ export class MenuPage implements OnInit {
     this.carregarUsuario();
   }
 
-  // Recarrega os dados quando a página do menu for exibida (essencial para atualizar imagem)
   ionViewWillEnter() {
     this.carregarUsuario();
   }
 
   carregarUsuario() {
     this.usuario = this.authService.currentUser;
+
     if (this.usuario) {
       this.nomeUsuario = this.usuario.nome || 'Usuário';
       this.emailUsuario = this.usuario.email || '';

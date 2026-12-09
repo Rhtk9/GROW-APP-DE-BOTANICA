@@ -15,6 +15,7 @@ export class Especie {
   dataCriacao?: string;
   usuarioId: number;
   turmaId?: number;
+  dataDisponibilidade?: string;
   nomeUsuario?: string;
 
   constructor(

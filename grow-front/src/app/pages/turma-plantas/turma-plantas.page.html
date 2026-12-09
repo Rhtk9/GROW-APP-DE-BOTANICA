@@ -14,7 +14,7 @@
     <div class="icone-turma"><ion-icon name="leaf-outline"></ion-icon></div>
     <div>
       <h1>{{ turma?.nome || 'Turma' }}</h1>
-      <p *ngIf="podeGerenciar">Plantas que você cadastrou para esta turma</p>
+      <p *ngIf="podeGerenciar">Todas as plantas vinculadas a esta turma</p>
       <p *ngIf="!podeGerenciar">Plantas disponíveis para cultivo nesta turma</p>
     </div>
   </section>
@@ -24,9 +24,9 @@
       <ion-icon name="people-outline" slot="start"></ion-icon>
       Acompanhar alunos
     </ion-button>
-    <ion-button expand="block" (click)="cadastrarPlanta()">
+    <ion-button expand="block" (click)="vincularPlantaExistente()">
       <ion-icon name="add-outline" slot="start"></ion-icon>
-      Cadastrar planta
+      Adicionar planta existente
     </ion-button>
   </div>
 
@@ -42,8 +42,8 @@
   <div class="estado" *ngIf="!carregando && !erro && plantas.length === 0">
     <ion-icon name="leaf-outline"></ion-icon>
     <h2>Nenhuma planta cadastrada</h2>
-    <p *ngIf="podeGerenciar">Cadastre a primeira planta desta turma.</p>
-    <p *ngIf="!podeGerenciar">O professor ainda não cadastrou plantas nesta turma.</p>
+    <p *ngIf="podeGerenciar">Adicione plantas existentes do catálogo a esta turma.</p>
+    <p *ngIf="!podeGerenciar">O professor ainda não disponibilizou plantas nesta turma.</p>
   </div>
 
   <div class="lista-plantas" *ngIf="!carregando && !erro">
@@ -54,10 +54,23 @@
         <p class="cientifico">{{ planta.nomeCientifico }}</p>
         <p>{{ planta.descricao }}</p>
         <span>{{ planta.classificacao }} · {{ planta.ambiente }}</span>
+        <small *ngIf="podeGerenciar && planta.dataDisponibilidade">Disponível em: {{ planta.dataDisponibilidade | date:'dd/MM/yyyy' }}</small>
       </div>
-      <ion-button *ngIf="podeGerenciar" fill="clear" color="danger" (click)="excluirPlanta(planta)" aria-label="Excluir planta">
+      <ion-button *ngIf="podeGerenciar" fill="clear" color="danger" (click)="excluirPlanta(planta)" aria-label="Remover planta da turma">
         <ion-icon name="trash-outline"></ion-icon>
       </ion-button>
+      <ion-button *ngIf="!podeGerenciar" (click)="abrirAdocao(planta)">Adotar</ion-button>
     </article>
   </div>
 </ion-content>
+
+<ion-modal [isOpen]="modalAdocao" (ionModalDidDismiss)="modalAdocao = false">
+  <ng-template>
+    <ion-header><ion-toolbar><ion-title>Adotar {{ especieParaAdotar?.nomePopular }}</ion-title><ion-buttons slot="end"><ion-button (click)="modalAdocao = false">Fechar</ion-button></ion-buttons></ion-toolbar></ion-header>
+    <ion-content class="ion-padding">
+      <ion-item><ion-label position="stacked">Apelido da planta</ion-label><ion-input [(ngModel)]="apelido" placeholder="Ex.: Minha samambaia"></ion-input></ion-item>
+      <ion-item><ion-label>Fase inicial</ion-label><ion-select [(ngModel)]="faseSelecionadaId" placeholder="Selecione"><ion-select-option *ngFor="let fase of fases" [value]="fase.id">{{ fase.nome || ('Fase ' + fase.ordem) }}</ion-select-option></ion-select></ion-item>
+      <ion-button expand="block" class="ion-margin-top" [disabled]="salvandoAdocao || !apelido.trim() || !faseSelecionadaId" (click)="adotarPlanta()">{{ salvandoAdocao ? 'Adotando...' : 'Confirmar adoção' }}</ion-button>
+    </ion-content>
+  </ng-template>
+</ion-modal>

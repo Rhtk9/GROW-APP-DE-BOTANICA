@@ -28,20 +28,11 @@
   <!-- Estado vazio (primeira vez, sem nenhum aluno) -->
   <div class="estado-vazio" *ngIf="!isLoadingLista && alunosVinculados.length === 0">
     <ion-icon name="people-outline" class="icone-vazio"></ion-icon>
-    <h2>Nenhum aluno vinculado</h2>
-    <p>Vincule-se a um aluno para acompanhar o progresso dele nos estudos e nos cuidados com a planta virtual.</p>
+    <h2>Você não está ligado a ninguém</h2>
+    <p>Quando você se vincular a um usuário, o relatório de acompanhamento aparecerá aqui.</p>
   </div>
 
-    <!-- Botão "Vincular aluno" — sempre visível, largura total -->
-  <ion-button
-    expand="block"
-    fill="solid"
-    class="btn-vincular"
-    (click)="abrirVincularAluno()"
-    *ngIf="!isLoadingLista">
-    <ion-icon slot="start" name="person-add-outline"></ion-icon>
-    Vincular aluno
-  </ion-button>
+   
 
   <!-- Painel do aluno selecionado -->
   <div *ngIf="alunoSelecionado">

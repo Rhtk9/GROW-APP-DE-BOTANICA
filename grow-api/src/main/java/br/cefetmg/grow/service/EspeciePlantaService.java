@@ -1,6 +1,8 @@
 package br.cefetmg.grow.service;
 
 import java.util.List;
+import java.time.LocalDate;
+import java.util.ArrayList;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,10 +15,13 @@ import br.cefetmg.grow.model.EspeciePlanta;
 import br.cefetmg.grow.model.Usuario;
 import br.cefetmg.grow.model.Turma;
 import br.cefetmg.grow.model.ProfessorTurma;
+import br.cefetmg.grow.model.TurmaEspecie;
+import br.cefetmg.grow.dto.VincularEspecieTurmaRequestDTO;
 import br.cefetmg.grow.repository.TurmaRepository;
 import br.cefetmg.grow.repository.ProfessorTurmaRepository;
 import br.cefetmg.grow.repository.UsuarioTurmaRepository;
 import br.cefetmg.grow.repository.EspeciePlantaRepository;
+import br.cefetmg.grow.repository.TurmaEspecieRepository;
 import br.cefetmg.grow.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 
@@ -29,6 +34,7 @@ public class EspeciePlantaService {
     private final TurmaRepository turmaRepository;
     private final ProfessorTurmaRepository professorTurmaRepository;
     private final UsuarioTurmaRepository usuarioTurmaRepository;
+    private final TurmaEspecieRepository turmaEspecieRepository;
 
     @Transactional(readOnly = true)
     public List<EspeciePlantaResponseDTO> listar() {
@@ -67,16 +73,70 @@ public class EspeciePlantaService {
         if (!usuarioPodeVerTurma(usuarioId, turmaId)) {
             throw new BusinessException("Você não participa desta turma.");
         }
-        boolean eProfessorDaTurma = professorTurmaRepository.findByTurmaId(turmaId).stream()
+        // Mantém compatibilidade com espécies antigas cadastradas diretamente na turma.
+        List<EspeciePlantaResponseDTO> resultado = new ArrayList<>();
+        especiePlantaRepository.findByTurmaId(turmaId).stream()
+                .map(EspeciePlantaResponseDTO::new).forEach(resultado::add);
+
+        boolean professor = professorTurmaRepository.findByTurmaId(turmaId).stream()
                 .anyMatch(v -> v.getUsuario() != null && usuarioId.equals(v.getUsuario().getId()));
+        LocalDate hoje = LocalDate.now();
+        turmaEspecieRepository.findByTurmaId(turmaId).stream()
+                .filter(v -> professor || !v.getDataDisponibilidade().isAfter(hoje))
+                .forEach(v -> {
+                    EspeciePlantaResponseDTO dto = new EspeciePlantaResponseDTO(v.getEspecie());
+                    dto.setTurmaId(turmaId);
+                    dto.setDataDisponibilidade(v.getDataDisponibilidade());
+                    resultado.add(dto);
+                });
+        return resultado;
+    }
 
-        // O professor visualiza o que ele próprio cadastrou para esta turma.
-        // Os alunos visualizam todas as plantas disponibilizadas na turma.
-        List<EspeciePlanta> especies = eProfessorDaTurma
-                ? especiePlantaRepository.findByTurmaIdAndUsuarioId(turmaId, usuarioId)
-                : especiePlantaRepository.findByTurmaId(turmaId);
+    @Transactional
+    public EspeciePlantaResponseDTO vincularExistente(Long turmaId, VincularEspecieTurmaRequestDTO dto, Long usuarioId) {
+        buscarProfessorComPermissao(usuarioId, turmaId);
+        if (dto.getDataDisponibilidade() == null) {
+            throw new BusinessException("Informe a data de disponibilidade da planta.");
+        }
+        Turma turma = turmaRepository.findById(turmaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Turma não encontrada. Id: " + turmaId));
+        EspeciePlanta especie = especiePlantaRepository.findById(dto.getEspecieId())
+                .orElseThrow(() -> new ResourceNotFoundException("Espécie não encontrada. Id: " + dto.getEspecieId()));
+        if (especie.getTurma() != null) {
+            throw new BusinessException("Escolha uma planta do catálogo geral.");
+        }
+        if (turmaEspecieRepository.findByTurmaIdAndEspecieId(turmaId, especie.getId()).isPresent()
+                || especiePlantaRepository.existsByNomeCientificoAndTurmaId(especie.getNomeCientifico(), turmaId)) {
+            throw new BusinessException("Esta planta já está vinculada a esta turma.");
+        }
+        TurmaEspecie vinculo = new TurmaEspecie();
+        vinculo.setTurma(turma);
+        vinculo.setEspecie(especie);
+        vinculo.setDataDisponibilidade(dto.getDataDisponibilidade());
+        turmaEspecieRepository.save(vinculo);
+        EspeciePlantaResponseDTO resposta = new EspeciePlantaResponseDTO(especie);
+        resposta.setTurmaId(turmaId);
+        resposta.setDataDisponibilidade(dto.getDataDisponibilidade());
+        return resposta;
+    }
 
-        return especies.stream().map(EspeciePlantaResponseDTO::new).toList();
+    @Transactional
+    public void desvincularExistente(Long turmaId, Long especieId, Long usuarioId) {
+        buscarProfessorComPermissao(usuarioId, turmaId);
+        var vinculo = turmaEspecieRepository.findByTurmaIdAndEspecieId(turmaId, especieId);
+        if (vinculo.isPresent()) {
+            turmaEspecieRepository.delete(vinculo.get());
+            return;
+        }
+        // Compatibilidade: plantas antigas foram gravadas diretamente com a turma na espécie.
+        EspeciePlanta especie = especiePlantaRepository.findById(especieId)
+                .orElseThrow(() -> new ResourceNotFoundException("Espécie não encontrada."));
+        if (especie.getTurma() == null || !turmaId.equals(especie.getTurma().getId())) {
+            throw new ResourceNotFoundException("Planta não vinculada a esta turma.");
+        }
+        especie.setTurma(null);
+        especie.setPublica(false);
+        especiePlantaRepository.save(especie);
     }
 
     @Transactional(readOnly = true)
