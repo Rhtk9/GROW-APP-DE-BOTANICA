@@ -1,11 +1,9 @@
 spring:
-  application:
-    name: grow1
   datasource:
-    url: ${DATASOURCE_URL:jdbc:mysql://localhost:3306/grow1}
-    username: ${DATASOURCE_USER:root}
-    password: ${DATASOURCE_PWD:}
-    driver-class-name: ${DATASOURCE_DRIVER:com.mysql.cj.jdbc.Driver}
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver 
   jpa:
     hibernate:
       ddl-auto: update
@@ -16,8 +14,8 @@ spring:
   mail:
     host: smtp.gmail.com
     port: 587
-    username: ${MAIL_USERNAME:}
-    password: ${MAIL_PASSWORD:}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
     properties:
       mail:
         smtp:
@@ -29,12 +27,16 @@ spring:
           timeout: 5000
           writetimeout: 5000
 
-# Serviços externos são opcionais no ambiente local.
-cloudinary:
-  cloud-name: ${CLOUDINARY_CLOUD_NAME:}
-  api-key: ${CLOUDINARY_API_KEY:}
-  api-secret: ${CLOUDINARY_API_SECRET:}
-
 task:
-  scheduling:
-    enabled: true
+    scheduling:
+      enabled: true
+
+cloudinary:
+  cloud-name: ${CLOUDINARY_CLOUD_NAME}
+  api-key: ${CLOUDINARY_API_KEY}
+  api-secret: ${CLOUDINARY_API_SECRET}
+
+
+firebase:
+  config:
+    path: classpath:firebase-service-account.json
