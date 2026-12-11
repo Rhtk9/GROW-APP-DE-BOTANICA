@@ -99,6 +99,10 @@ Antes de iniciar, instale ou configure:
 
 O Maven Wrapper já está incluído no projeto, portanto não é necessário instalar o Maven separadamente.
 
+## Vídeo Demonstrativo
+
+Vídeo demonstrando o projeto e suas funcionalidades: https://youtu.be/IxFmlYjyHtk
+
 ## 1. Extraia o projeto
 
 Extraia o arquivo ZIP e acesse a pasta principal:
