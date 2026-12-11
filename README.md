@@ -19,6 +19,15 @@
 
 ---
 
+## Linguagens e tecnologias
+
+O projeto tem duas partes: grow-front (o que o usuário vê) e grow-api (o "cérebro" no servidor).
+
+Parte	Tecnologia
+## Front	TypeScript com Angular 20 e Ionic 8. O Capacitor 8 transforma o site em app Android (câmera, push, etc.).
+## Back	Java 21 com Spring Boot 3.5, banco PostgreSQL via JPA/Hibernate, segurança com JWT, documentação automática com Swagger.
+## Extras	Cloudinary (guarda imagens), Firebase (notificações push), Gmail SMTP (e-mails), Docker (empacota a API).
+
 ## Funcionalidades
 
 ### Para Alunos
