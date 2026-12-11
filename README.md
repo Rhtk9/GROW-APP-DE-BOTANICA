@@ -83,10 +83,6 @@ O projeto é dividido em duas partes: **grow-front**, responsável pela interfac
 - Validação dos campos obrigatórios e prevenção de cadastros duplicados.
 
 
-# Grow! 🌱
-
-Aplicativo educacional desenvolvido para auxiliar o ensino de botânica por meio de plantas virtuais, gamificação e acompanhamento compartilhado entre alunos, professores e responsáveis.
-
 # Instalação
 
 ## Pré-requisitos
