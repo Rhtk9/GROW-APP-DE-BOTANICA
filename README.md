@@ -1,32 +1,41 @@
+# Grow!
+
 ## Sobre
 
 **Grow!** é um aplicativo educacional desenvolvido para auxiliar o ensino de botânica, principalmente no ensino fundamental. Por meio de plantas virtuais e recursos de gamificação, permite que os alunos aprendam sobre o desenvolvimento das plantas de forma interativa, enquanto professores e responsáveis acompanham simultaneamente seu progresso.
 
 ### Problema que resolve
 
-- **Ensino pouco interativo** de botânica, muitas vezes limitado a explicações teóricas e atividades escritas.
-- **Dificuldade de acompanhamento** dos alunos fora do ambiente escolar.
-- **Distanciamento entre escola e família** no acompanhamento do aprendizado.
-- **Limitações das atividades práticas**, que dependem de materiais físicos e acompanhamento constante.
+- **Ensino pouco interativo:** o ensino de botânica muitas vezes é limitado a explicações teóricas e atividades escritas.
+- **Dificuldade de acompanhamento:** limitações no acompanhamento dos alunos fora do ambiente escolar.
+- **Distanciamento entre escola e família:** dificuldade de integração entre professores e responsáveis no acompanhamento do aprendizado.
+- **Limitações das atividades práticas:** dependência de materiais físicos e acompanhamento constante.
 
 ### Diferenciais
 
-- **Aprendizagem gamificada** por meio do cuidado de plantas virtuais.
-- **Acompanhamento compartilhado** entre professores e responsáveis.
-- **Simulação do crescimento das plantas**, com diferentes fases de desenvolvimento.
-- **Interação com fatores ambientais**, como luz, água e solo.
-- **Integração entre escola e família**, permitindo a continuidade do aprendizado dentro e fora da sala de aula.
+- **Aprendizagem gamificada:** cuidado de plantas virtuais como recurso de aprendizagem.
+- **Acompanhamento compartilhado:** integração entre professores e responsáveis.
+- **Simulação do crescimento das plantas:** representação das diferentes fases de desenvolvimento.
+- **Interação com fatores ambientais:** controle de elementos como luz, água e solo.
+- **Integração entre escola e família:** continuidade do aprendizado dentro e fora da sala de aula.
 
 ---
 
 ## Linguagens e tecnologias
 
-O projeto tem duas partes: grow-front (o que o usuário vê) e grow-api (o "cérebro" no servidor).
+O projeto é dividido em duas partes: **grow-front**, responsável pela interface e interação com o usuário, e **grow-api**, responsável pelo processamento e gerenciamento das informações no servidor.
 
-Parte	Tecnologia
-## Front	TypeScript com Angular 20 e Ionic 8. O Capacitor 8 transforma o site em app Android (câmera, push, etc.).
-## Back	Java 21 com Spring Boot 3.5, banco PostgreSQL via JPA/Hibernate, segurança com JWT, documentação automática com Swagger.
-## Extras	Cloudinary (guarda imagens), Firebase (notificações push), Gmail SMTP (e-mails), Docker (empacota a API).
+- **Front-end:** TypeScript com Angular 20 e Ionic 8. Capacitor 8 para integração e geração do aplicativo Android.
+- **Back-end:** Java 21 com Spring Boot 3.5, responsável pela lógica e pelo processamento das informações.
+- **Banco de dados:** PostgreSQL com JPA/Hibernate para armazenamento e gerenciamento dos dados.
+- **Segurança:** JWT para autenticação e controle de acesso.
+- **Documentação da API:** Swagger para documentação e visualização dos endpoints.
+- **Armazenamento de imagens:** Cloudinary.
+- **Notificações push:** Firebase.
+- **Envio de e-mails:** Gmail SMTP.
+- **Conteinerização:** Docker para empacotamento e execução da API.
+
+---
 
 ## Funcionalidades
 
@@ -72,7 +81,4 @@ Parte	Tecnologia
 - Alunos precisam estar vinculados a uma turma para acessar suas plantas.
 - Responsáveis precisam vincular suas contas às dos alunos.
 - Validação dos campos obrigatórios e prevenção de cadastros duplicados.
-- Perda de pontos de crescimento ou saúde da planta em caso de negligência nos cuidados.
-
-PDF atualizado da documentação do projeto :[Doc_3_Documentacao_do_Software_GROW-compactado.pdf](https://github.com/user-attachments/files/35988467/Doc_3_Documentacao_do_Software_GROW-compactado.pdf)
 
