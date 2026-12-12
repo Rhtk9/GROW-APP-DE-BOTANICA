@@ -4,6 +4,9 @@
 
 **Grow!** é um aplicativo educacional desenvolvido para auxiliar o ensino de botânica, principalmente no ensino fundamental. Por meio de plantas virtuais e recursos de gamificação, permite que os alunos aprendam sobre o desenvolvimento das plantas de forma interativa, enquanto professores e responsáveis acompanham simultaneamente seu progresso.
 
+Documentação atualizada: [Doc_3_Documentacao_do_Software_GROW (1)_compressed.pdf](https://github.com/user-attachments/files/36270676/Doc_3_Documentacao_do_Software_GROW.1._compressed.pdf)
+
+
 ### Problema que resolve
 
 - **Ensino pouco interativo:** o ensino de botânica muitas vezes é limitado a explicações teóricas e atividades escritas.
